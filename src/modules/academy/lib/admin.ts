@@ -27,13 +27,16 @@ const nonNeg = z.number().min(0).max(100_000);
 const configSchemas: Record<keyof AcademyConfigShape, z.ZodTypeAny> = {
   xp: z
     .object({
-      base: z.record(z.enum(DIFFICULTIES as [string, ...string[]]), z.number().int().min(0).max(10_000)),
+      // partialRecord, not record: in zod 4 a record keyed by an enum requires
+      // EVERY key, so a saved config missing one difficulty would stop saving.
+      // zod 3 records were partial; this keeps that behaviour.
+      base: z.partialRecord(z.enum(DIFFICULTIES as [string, ...string[]]), z.number().int().min(0).max(10_000)),
       speedBonus: z.number().min(0).max(2),
       streakFrom: z.number().int().min(1).max(20),
       streakStep: z.number().min(0).max(1),
       streakCap: z.number().min(0).max(3),
       scoreToXp: z.number().min(1).max(1000),
-      seconds: z.record(z.enum(DIFFICULTIES as [string, ...string[]]), z.number().int().min(5).max(300)),
+      seconds: z.partialRecord(z.enum(DIFFICULTIES as [string, ...string[]]), z.number().int().min(5).max(300)),
       modeBonus: z.record(z.string(), nonNeg),
       perfectBonus: z.number().min(0).max(5),
       dailyQuizCap: z.number().int().min(0).max(1_000_000),

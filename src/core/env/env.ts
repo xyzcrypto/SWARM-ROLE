@@ -70,7 +70,7 @@ if (process.env.NODE_ENV === "production") {
   }
 }
 if (!parsed.success) {
-  console.error("[env] Invalid environment variables:", parsed.error.flatten().fieldErrors);
+  console.error("[env] Invalid environment variables:", z.flattenError(parsed.error).fieldErrors);
 }
 
 const raw = process.env;

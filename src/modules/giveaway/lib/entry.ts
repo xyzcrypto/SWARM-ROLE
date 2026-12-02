@@ -28,7 +28,7 @@ export const entryInput = z.object({
     .max(1_400_000)
     .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, "Upload the screenshot as a PNG, JPEG or WebP image.")
     .optional(),
-  agree: z.literal(true, { errorMap: () => ({ message: "Please confirm the giveaway terms." }) }),
+  agree: z.literal(true, { error: "Please confirm the giveaway terms." }),
   // Honeypot: never filled by a person.
   website: z.string().max(200).optional(),
 });

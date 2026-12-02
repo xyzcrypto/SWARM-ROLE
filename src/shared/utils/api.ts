@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+// Plain-language zod messages for every route that validates (see the file).
+import "./zod-messages";
 import * as Sentry from "@sentry/nextjs";
 import { ZodError } from "zod";
 import { Prisma } from "@prisma/client";
