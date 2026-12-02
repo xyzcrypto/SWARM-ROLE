@@ -694,7 +694,8 @@ function Overview({ stats: initialStats, online, health }: { stats: Stats; onlin
               <span className="absolute inline-flex h-full w-full animate-pulse-dot rounded-full bg-mint-400" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-mint-400" />
             </span>
-            <p className="text-sm text-zinc-400">Live online</p>
+            {/* Members: signed-out visitors no longer join realtime (audit F-14). */}
+            <p className="text-sm text-zinc-400">Members online</p>
           </div>
           {/* Never a fabricated zero. `null` means neither source could answer -
               saying so is more useful to an admin than a confident 0 while the

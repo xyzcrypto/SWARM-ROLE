@@ -14,13 +14,15 @@ const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
  * so it never double-counts a browser that already announces itself via
  * <RealtimeSession>. Admin surfaces pass `track: true` to also announce.
  */
-export function useLivePresence(opts?: { track?: boolean; keyPrefix?: string }): number {
+export function useLivePresence(opts?: { track?: boolean; keyPrefix?: string; enabled?: boolean }): number {
   const track = opts?.track ?? false;
+  // `enabled: false` opens no connection at all (signed-out visitors, F-14).
+  const enabled = opts?.enabled ?? true;
   const keyPrefix = opts?.keyPrefix ?? "obs";
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    if (!enabled || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
     let cleanup: (() => void) | undefined;
     let cancelled = false;
     (async () => {
@@ -42,7 +44,7 @@ export function useLivePresence(opts?: { track?: boolean; keyPrefix?: string }):
       cancelled = true;
       cleanup?.();
     };
-  }, [track, keyPrefix]);
+  }, [track, keyPrefix, enabled]);
 
   return count;
 }

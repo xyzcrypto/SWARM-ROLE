@@ -5,6 +5,52 @@ changed, components changed, design improvements, performance improvements.
 
 ---
 
+## 2026-12-02 (194) — Audit batch 2: content visible without JS, members-only realtime, no photo location data
+
+**F-31: content no longer waits for JavaScript to become visible.**
+- **Before:** `<Reveal>` (65 sections on the homepage, the profile hero and more) was
+  rendered by the server at opacity 0. It became visible only when the JS bundle
+  hydrated, or after a 2.5 s CSS failsafe. On a slow phone the page looked empty or
+  stuck, which is the "page ruk jata hai" report.
+- **Now:**
+  - The server HTML shows the content, with a short CSS entrance (`reveal-in`, 0.5 s)
+    that needs no JS.
+  - After hydration, sections still below the screen switch to the scroll-triggered
+    framer animation as before. They are hidden while off screen, so nobody sees a flash.
+  - The element stays a `motion.div` in both modes, so children never remount.
+- **Measured with every JS bundle blocked (React never hydrates):** profile 4 of 4 and
+  homepage 65 of 65 Reveal sections visible within 1.2 s.
+- **Measured with JS:** above-the-fold content is visible at once, all 66 below-the-fold
+  sections reveal on scroll, and none are left hidden.
+
+**F-14: signed-out visitors open no realtime connection.**
+- **Before:** every tab, signed in or not, held a Supabase Realtime connection just to be
+  counted in "online". The plan caps simultaneous connections, so a campaign spike could
+  break live chat and the live quiz for members.
+- **Now:** presence is joined by signed-in members only. The footer pill does not connect
+  for signed-out visitors. The pill and the admin tile now read "members online", because
+  that is what they count. Visitor counts belong in analytics.
+
+**F-16 (part): no photo keeps the place it was taken.**
+- **Before:** the browser re-encoded photos only when that made them smaller, so an
+  original with GPS EXIF could be stored.
+- **Now:** every upload (avatars, banners, DM photos, feedback screenshots, media) goes
+  through `stripImageMetadata()` on the server. It is byte-level, with no decoding:
+  - **removed:** EXIF/GPS, XMP, IPTC, comments, PNG text/time chunks and WebP EXIF/XMP
+    chunks;
+  - **kept:** pixels and the ICC colour profile.
+  - Anything it cannot parse is returned unchanged, never corrupted.
+- **Verified:**
+  - all 13 images in `public/` still decode after stripping;
+  - GPS EXIF injected into a real JPEG is removed, and the image data is byte-identical.
+- **Still open:** moving DM media to a private bucket with signed URLs. The owner needs
+  to create the bucket first.
+
+Tests: `strip-image-metadata.test.ts` (7) and `audit-fixes-2026-12-b.test.ts` (3) are new.
+`academy-stuck` was updated: Reveal is visible without JS.
+
+---
+
 ## 2026-12-02 (193) — Fixes from the December audit: private profiles, lockout abuse, cron secret, rate limits, SEO, indexes
 
 The first batch of developer fixes from the December 2026 audit (a private docs pack
