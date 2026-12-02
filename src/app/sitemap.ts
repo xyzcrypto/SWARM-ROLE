@@ -61,9 +61,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .catch(() => [] as { slug: string; updatedAt: Date }[]);
 
   // Public member profiles (capped) so /u/<handle> pages are discoverable.
+  // Never a private one: "Private" means name and photo only, and a sitemap
+  // entry invites every search engine to the page (audit F-03).
   const profiles = await prisma.user
     .findMany({
-      where: { username: { not: null } },
+      where: { username: { not: null }, NOT: { profileVisibility: "private" } },
       select: { username: true },
       orderBy: { createdAt: "desc" },
       take: 5000,
@@ -90,6 +92,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/academy/achievements`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
     { url: `${SITE_URL}/feedback`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
     { url: `${SITE_URL}/tools`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
+    // A real, rich public page (programmes, calculator, updates) that the
+    // sitemap never listed (audit F-21).
+    { url: `${SITE_URL}/points`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/disclaimer`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE_URL}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },

@@ -54,24 +54,17 @@ function secretEquals(a: string, b: string): boolean {
 /**
  * Decide whether a cron request may proceed.
  *
- * Accepts the secret either as `Authorization: Bearer <secret>` or as `?secret=`,
- * because the GitHub Actions workflows use the query form. Both are checked
- * unconditionally rather than short-circuiting on the first, so the work done
- * does not depend on which one was supplied.
+ * Accepts the secret ONLY as `Authorization: Bearer <secret>`. A `?secret=`
+ * query form used to work too, for the GitHub Actions workflows; they send the
+ * header now, and a secret in a URL ends up in access logs, proxies and
+ * browser history (audit F-25), so the query path is gone.
  *
  * @param secret  the configured value; `""`/undefined means "not configured"
  * @param header  the raw `Authorization` header, or null
- * @param query   the raw `?secret=` parameter, or null
  */
-export function checkCronAuth(
-  secret: string | undefined | null,
-  header: string | null,
-  query: string | null
-): CronAuth {
+export function checkCronAuth(secret: string | undefined | null, header: string | null): CronAuth {
   if (!secret) return { ok: false, reason: "unconfigured" };
-  const viaHeader = header ? secretEquals(header, `Bearer ${secret}`) : false;
-  const viaQuery = query ? secretEquals(query, secret) : false;
-  return viaHeader || viaQuery ? { ok: true } : { ok: false, reason: "forbidden" };
+  return header && secretEquals(header, `Bearer ${secret}`) ? { ok: true } : { ok: false, reason: "forbidden" };
 }
 
 /**

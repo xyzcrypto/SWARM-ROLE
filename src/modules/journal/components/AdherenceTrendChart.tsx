@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/lib/utils";
 import { useId, useMemo, useState } from "react";
 import type { AdherencePoint } from "@/lib/risk";
 
@@ -83,7 +84,7 @@ export function AdherenceTrendChart({ points }: { points: AdherencePoint[] }) {
       </svg>
       {hoverPoint && (
         <div className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded-lg border border-line bg-ink-950/90 px-3 py-1.5 text-xs text-zinc-200 shadow-elevate">
-          <span className="mono">{new Date(hoverPoint.date).toLocaleDateString()}</span> ·{" "}
+          <span className="mono">{formatDate(hoverPoint.date)}</span> ·{" "}
           <span className="mono" style={{ color: scoreColor(hoverPoint.score) }}>
             {hoverPoint.score}/100
           </span>
@@ -100,7 +101,7 @@ export function AdherenceTrendChart({ points }: { points: AdherencePoint[] }) {
         <tbody>
           {points.map((p) => (
             <tr key={p.date}>
-              <td>{new Date(p.date).toLocaleDateString()}</td>
+              <td>{formatDate(p.date)}</td>
               <td>{p.score}</td>
             </tr>
           ))}

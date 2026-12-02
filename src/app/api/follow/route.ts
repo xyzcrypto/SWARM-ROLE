@@ -14,8 +14,11 @@ export async function GET(req: Request) {
     const me = await getSessionUser().catch(() => null);
     const username = new URL(req.url).searchParams.get("username")?.trim().toLowerCase() ?? "";
     if (!username) return fail("No user specified.", 400);
-    const target = await prisma.user.findUnique({ where: { username }, select: { id: true } });
+    const target = await prisma.user.findUnique({ where: { username }, select: { id: true, profileVisibility: true } });
     if (!target) return fail("User not found.", 404);
+    // A private profile's counts are its owner's business only, like its
+    // follower lists (/api/follow/list) and its page (audit F-03).
+    const hidden = target.profileVisibility === "private" && me?.id !== target.id;
 
     // `followingCount` (how many people this profile follows) was never
     // returned, so the client had no way to refresh it - the "Following" number
@@ -26,8 +29,8 @@ export async function GET(req: Request) {
     // round trips - the previous version awaited the follower count and then
     // the viewer's follow row one after the other.
     const [followers, followingCount, row] = await Promise.all([
-      prisma.follow.count({ where: { followingId: target.id } }).catch(() => 0),
-      prisma.follow.count({ where: { followerId: target.id } }).catch(() => 0),
+      hidden ? Promise.resolve(null) : prisma.follow.count({ where: { followingId: target.id } }).catch(() => 0),
+      hidden ? Promise.resolve(null) : prisma.follow.count({ where: { followerId: target.id } }).catch(() => 0),
       me && me.id !== target.id
         ? prisma.follow
             .findUnique({
@@ -37,7 +40,7 @@ export async function GET(req: Request) {
             .catch(() => null)
         : Promise.resolve(null),
     ]);
-    return ok({ followers, followingCount, following: !!row });
+    return ok({ followers, followingCount, following: !!row, ...(hidden ? { private: true } : {}) });
   } catch (err) {
     return handleError(err, "follow:get");
   }

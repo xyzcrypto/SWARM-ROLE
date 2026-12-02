@@ -221,6 +221,8 @@ model ChatMessage {
 
   @@index([status, createdAt]) // history queries: visible, newest-first
   @@index([status, pinnedAt]) // the pinned banner: visible, latest pinned (was a scan of every visible message per chat load)
+  @@index([userId]) // foreign key: lookups by it and cascading deletes (audit F-27)
+  @@index([replyToId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 // Telegram-style poll attached to a chat message (kind = "poll"; the message
@@ -265,6 +267,7 @@ model ChatPollVote {
 
   @@unique([pollId, userId])
   @@index([optionId])
+  @@index([userId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 // Emoji reactions on chat messages — one row per (message, user, emoji).
@@ -280,6 +283,7 @@ model ChatReaction {
 
   @@unique([messageId, userId, emoji])
   @@index([messageId])
+  @@index([userId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 // A user-submitted report on a chat message.
@@ -305,6 +309,7 @@ model ChatReport {
   // did, so it cannot be used to probe whether a report already exists.
   @@unique([messageId, userId])
   @@index([status, createdAt])
+  @@index([userId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 model Post {
@@ -338,6 +343,7 @@ model Post {
 
   // Supports the research list query: where published+category order by createdAt
   @@index([published, category, createdAt])
+  @@index([authorId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 // Post likes — one per user per post; toggled via /api/posts/[id]/like.
@@ -351,6 +357,7 @@ model PostLike {
   userId String
 
   @@unique([postId, userId])
+  @@index([userId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 // Saved news stories — one per user per external story URL. Stores enough of the
@@ -398,6 +405,7 @@ model NewsComment {
   userId    String
 
   @@index([url, createdAt])
+  @@index([userId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 // Direct messages (Telegram-style 1-on-1). A Conversation is the canonical pair
@@ -483,6 +491,8 @@ model DirectMessage {
   // either for the unfiltered shape.
   @@index([conversationId, hiddenByA, createdAt])
   @@index([conversationId, hiddenByB, createdAt])
+  @@index([senderId]) // foreign key: lookups by it and cascading deletes (audit F-27)
+  @@index([replyToId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 // Post comments — auto-published, logged-in users only; `status` enables
@@ -499,6 +509,7 @@ model Comment {
   userId String
 
   @@index([postId, createdAt])
+  @@index([userId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 // Lightweight self-hosted page-view analytics. One row per tracked view
@@ -538,6 +549,7 @@ model Account {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
+  @@index([userId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 model Session {
@@ -667,6 +679,7 @@ model AdminAudit {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+  @@index([actorId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 // Per-call AI usage log — one row per gateway call. Metadata only (NEVER the
@@ -748,6 +761,7 @@ model Report {
   // The moderation queue reads "open, newest first".
   @@index([status, createdAt])
   @@index([subjectId])
+  @@index([reporterId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 model Follow {
@@ -962,6 +976,7 @@ model ChallengeDayNote {
 
   @@unique([challengeId, userId, day])
   @@index([challengeId, userId])
+  @@index([userId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 // A public, aggregate-only log of what a member does in their Journal -
@@ -1039,6 +1054,7 @@ model ChatBookmark {
 
   @@unique([userId, messageId]) // one bookmark per member per message
   @@index([userId, createdAt]) // a profile's bookmarks, newest first
+  @@index([messageId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 // RETIRED (v1 of /creators, link submission). Nothing reads or writes it any
@@ -1316,6 +1332,7 @@ model AcademyProgress {
   module AcademyModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
 
   @@id([userId, moduleId])
+  @@index([moduleId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 model AcademyAchievement {
@@ -1381,6 +1398,7 @@ model AcademyLiveParticipant {
 
   @@id([liveId, userId])
   @@index([liveId, score])
+  @@index([userId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }
 
 model AcademyLiveAnswer {
@@ -1488,4 +1506,5 @@ model GiveawayEntry {
   @@unique([campaign, userId])
   @@unique([campaign, bungeeUid])
   @@index([campaign, createdAt])
+  @@index([userId]) // foreign key: lookups by it and cascading deletes (audit F-27)
 }

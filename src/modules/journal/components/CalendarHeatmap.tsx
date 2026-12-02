@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import type { PeriodBucket } from "@/lib/journal-analytics";
 
 const DAYS = 84; // ~12 weeks
@@ -66,7 +66,7 @@ export function CalendarHeatmap({ dayBuckets }: { dayBuckets: PeriodBucket[] }) 
       <div className="flex flex-wrap items-center justify-between gap-2 text-[0.6875rem] text-zinc-500">
         <span>
           {hovered
-            ? `${new Date(hovered.date).toLocaleDateString()} — ${hovered.trades} trade${hovered.trades === 1 ? "" : "s"}, $${hovered.pnl.toFixed(2)}`
+            ? `${formatDate(hovered.date)} — ${hovered.trades} trade${hovered.trades === 1 ? "" : "s"}, $${hovered.pnl.toFixed(2)}`
             : `Last ${DAYS} days`}
         </span>
         <span className="flex items-center gap-1">

@@ -19,11 +19,7 @@ export const dynamic = "force-dynamic";
 // the same thing: they are different problems, and blurring them is what left
 // XYZ Sentinel dark for two weeks with no way to tell which one it was.
 function authorized(req: Request): CronAuth {
-  return checkCronAuth(
-    env.CRON_SECRET,
-    req.headers.get("authorization"),
-    new URL(req.url).searchParams.get("secret")
-  );
+  return checkCronAuth(env.CRON_SECRET, req.headers.get("authorization"));
 }
 
 const RANK: Record<Severity, number> = { ok: 0, info: 1, warn: 2, critical: 3 };

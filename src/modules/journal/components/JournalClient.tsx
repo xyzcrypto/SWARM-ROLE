@@ -229,7 +229,7 @@ export function JournalClient({
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatTile label="Win rate" value={`${stats.winRate.toFixed(1)}%`} tone="mint" />
-            <StatTile label="Total P&L" value={`$${stats.totalPnl.toLocaleString(undefined, { maximumFractionDigits: 2 })}`} tone={stats.totalPnl >= 0 ? "mint" : "rose"} />
+            <StatTile label="Total P&L" value={`$${stats.totalPnl.toLocaleString("en-US", { maximumFractionDigits: 2 })}`} tone={stats.totalPnl >= 0 ? "mint" : "rose"} />
             <StatTile label="Total trades" value={String(stats.totalTrades)} />
             <StatTile label="Avg R" value={stats.avgR != null ? stats.avgR.toFixed(2) : "-"} tone="gold" />
           </div>
@@ -237,12 +237,12 @@ export function JournalClient({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <StatTile
               label={`This week${weekPnl.trades > 0 ? ` · ${weekPnl.trades} closed` : ""}`}
-              value={`${weekPnl.pnl >= 0 ? "+" : ""}$${weekPnl.pnl.toLocaleString(undefined, { maximumFractionDigits: 2 })}`}
+              value={`${weekPnl.pnl >= 0 ? "+" : ""}$${weekPnl.pnl.toLocaleString("en-US", { maximumFractionDigits: 2 })}`}
               tone={weekPnl.pnl >= 0 ? "mint" : "rose"}
             />
             <StatTile
               label={`This month${monthPnl.trades > 0 ? ` · ${monthPnl.trades} closed` : ""}`}
-              value={`${monthPnl.pnl >= 0 ? "+" : ""}$${monthPnl.pnl.toLocaleString(undefined, { maximumFractionDigits: 2 })}`}
+              value={`${monthPnl.pnl >= 0 ? "+" : ""}$${monthPnl.pnl.toLocaleString("en-US", { maximumFractionDigits: 2 })}`}
               tone={monthPnl.pnl >= 0 ? "mint" : "rose"}
             />
           </div>
@@ -364,7 +364,7 @@ function TradeRow({
         <div className="flex items-center gap-4">
           {status !== "open" && (
             <span className={cn("mono text-sm font-semibold", pnl >= 0 ? "text-mint-300" : "text-rose-300")}>
-              {pnl >= 0 ? "+" : ""}${pnl.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+              {pnl >= 0 ? "+" : ""}${pnl.toLocaleString("en-US", { maximumFractionDigits: 2 })}
             </span>
           )}
           <ChevronDown className={cn("h-4 w-4 text-zinc-500 transition-transform", expanded && "rotate-180")} />
@@ -414,7 +414,7 @@ function TradeRow({
                     <td className="py-1.5 pr-4 text-zinc-500">{formatDateWithDay(f.executedAt)}</td>
                     <td className="py-1.5 pr-4 capitalize">{f.kind}</td>
                     <td className="py-1.5 pr-4 mono">${f.price}</td>
-                    <td className="py-1.5 pr-4 mono">${(f.price * f.size).toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                    <td className="py-1.5 pr-4 mono">${(f.price * f.size).toLocaleString("en-US", { maximumFractionDigits: 2 })}</td>
                     <td className="py-1.5 pr-4 mono text-zinc-500">{f.size}</td>
                     <td className="py-1.5 mono">${f.fee}</td>
                   </tr>
@@ -465,7 +465,7 @@ function AddFillRow({ onAdd }: { onAdd: (fill: { kind: "entry" | "exit"; price: 
       <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price" type="number" className="w-24 rounded-lg border border-white/10 bg-ink-700/60 px-2.5 py-2 text-xs text-zinc-100 outline-none" />
       <div className="flex flex-col gap-0.5">
         <input value={dollarAmount} onChange={(e) => setDollarAmount(e.target.value)} placeholder="Size ($)" type="number" className="w-24 rounded-lg border border-white/10 bg-ink-700/60 px-2.5 py-2 text-xs text-zinc-100 outline-none" />
-        {sizeUnits > 0 && <span className="mono text-[0.625rem] text-zinc-600">≈ {sizeUnits.toLocaleString(undefined, { maximumFractionDigits: 6 })} units</span>}
+        {sizeUnits > 0 && <span className="mono text-[0.625rem] text-zinc-600">≈ {sizeUnits.toLocaleString("en-US", { maximumFractionDigits: 6 })} units</span>}
       </div>
       <input value={fee} onChange={(e) => setFee(e.target.value)} placeholder="Fee" type="number" className="w-20 rounded-lg border border-white/10 bg-ink-700/60 px-2.5 py-2 text-xs text-zinc-100 outline-none" />
       <button onClick={submit} className="btn-secondary px-3 py-2 text-xs">Add fill</button>

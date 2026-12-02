@@ -9,7 +9,7 @@ const schema = z.object({ path: z.string().trim().max(200) });
 // always returns ok so a tracking blip never affects the user's page.
 export async function POST(req: Request) {
   try {
-    const { success } = await rateLimit("subscribe", clientIp(req));
+    const { success } = await rateLimit("pageView", clientIp(req));
     if (!success) return ok({ ok: true }); // silently drop excess pings
 
     const parsed = schema.safeParse(await req.json().catch(() => ({})));

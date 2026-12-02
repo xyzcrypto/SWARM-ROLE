@@ -43,7 +43,12 @@ function make(limit: number, windowSec: number, prefix: string) {
 // Tunable limiters per surface.
 const limiters = {
   signup: make(5, 60, "signup"), // 5/min/IP
-  subscribe: make(10, 60, "subscribe"), // 10/min/IP
+  subscribe: make(10, 60, "subscribe"), // 10/min/IP - newsletter signups only
+  // These three used to borrow `subscribe`, so ordinary browsing (a page-view
+  // beacon per page) used up the budget and search came back empty (audit F-18).
+  pageView: make(60, 60, "page_view"), // 60/min/IP - /api/track beacon
+  search: make(30, 60, "search"), // 30/min/IP - post search as you type
+  pointsStats: make(20, 60, "points_stats"), // 20/min/IP - points calculator stats
   admin: make(30, 60, "admin"), // 30/min/IP
   profile: make(10, 60, "profile"), // 10/min per user - avatar + profile edits
   comment: make(8, 60, "comment"), // 8/min/IP
@@ -135,6 +140,43 @@ export async function rateLimit(key: RateKey, identifier: string) {
     // Never let a limiter outage break the request path.
     console.error("[ratelimit] error", err);
     return { success: true as const };
+  }
+}
+
+/**
+ * Plain counters on the same Redis, for limits that must count only SOME
+ * events (a failed sign-in, not every attempt). All best-effort: with Upstash
+ * off, or on any Redis error, they read 0 and change nothing, like the
+ * limiters above.
+ */
+export async function bumpCounter(key: string, ttlSec: number): Promise<number> {
+  if (!redis) return 0;
+  try {
+    const n = await redis.incr(key);
+    if (n === 1) await redis.expire(key, ttlSec);
+    return n;
+  } catch (err) {
+    console.error("[ratelimit] counter error", err);
+    return 0;
+  }
+}
+
+export async function readCounter(key: string): Promise<number> {
+  if (!redis) return 0;
+  try {
+    return Number(await redis.get(key)) || 0;
+  } catch (err) {
+    console.error("[ratelimit] counter error", err);
+    return 0;
+  }
+}
+
+export async function clearCounter(key: string): Promise<void> {
+  if (!redis) return;
+  try {
+    await redis.del(key);
+  } catch (err) {
+    console.error("[ratelimit] counter error", err);
   }
 }
 

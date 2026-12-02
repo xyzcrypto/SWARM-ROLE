@@ -14,7 +14,7 @@ export type ExtraSocials = {
   instagram: string | null;
 };
 
-const EMPTY: ExtraSocials = { discord: null, youtube: null, linkedin: null, instagram: null };
+export const EMPTY_SOCIALS: ExtraSocials = { discord: null, youtube: null, linkedin: null, instagram: null };
 
 export async function fetchExtraSocials(where: { id: string } | { username: string }): Promise<ExtraSocials> {
   try {
@@ -22,9 +22,9 @@ export async function fetchExtraSocials(where: { id: string } | { username: stri
       where: where as { id: string },
       select: { discord: true, youtube: true, linkedin: true, instagram: true },
     });
-    if (!r) return EMPTY;
+    if (!r) return EMPTY_SOCIALS;
     return { discord: r.discord, youtube: r.youtube, linkedin: r.linkedin, instagram: r.instagram };
   } catch {
-    return EMPTY;
+    return EMPTY_SOCIALS;
   }
 }

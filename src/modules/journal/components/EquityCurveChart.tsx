@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/lib/utils";
 import { useId, useMemo, useState } from "react";
 import type { EquityPoint } from "@/lib/journal";
 
@@ -96,9 +97,9 @@ export function EquityCurveChart({
       </svg>
       {hoverPoint && (
         <div className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded-lg border border-line bg-ink-950/90 px-3 py-1.5 text-xs text-zinc-200 shadow-elevate">
-          <span className="mono">{new Date(hoverPoint.date).toLocaleDateString()}</span> ·{" "}
+          <span className="mono">{formatDate(hoverPoint.date)}</span> ·{" "}
           <span className={hoverPoint.cumPnl >= 0 ? "text-mint-300" : "text-rose-300"}>
-            ${hoverPoint.cumPnl.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+            ${hoverPoint.cumPnl.toLocaleString("en-US", { maximumFractionDigits: 2 })}
           </span>
         </div>
       )}
@@ -113,14 +114,14 @@ export function EquityCurveChart({
         <tbody>
           {points.map((p) => (
             <tr key={p.date}>
-              <td>{new Date(p.date).toLocaleDateString()}</td>
+              <td>{formatDate(p.date)}</td>
               <td>${p.cumPnl.toFixed(2)}</td>
             </tr>
           ))}
         </tbody>
       </table>
       <p className="mt-2 text-center text-[0.6875rem] text-zinc-600">
-        Range: ${minV.toLocaleString(undefined, { maximumFractionDigits: 0 })} to ${maxV.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+        Range: ${minV.toLocaleString("en-US", { maximumFractionDigits: 0 })} to ${maxV.toLocaleString("en-US", { maximumFractionDigits: 0 })}
       </p>
     </div>
   );
