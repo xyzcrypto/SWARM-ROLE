@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { recordAudit } from "@core/auth/audit";
 import { NOT_TRASHED } from "@modules/research/lib/post-visibility";
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
@@ -172,11 +173,13 @@ export async function DELETE(req: Request, props: { params: Promise<{ id: string
         return fail("Move it to the trash first, then delete it permanently.", 409);
       }
       await prisma.post.delete({ where: { id: params.id } });
+      await recordAudit(actor, "post.delete", params.id);
       revalidateContent(existing.slug);
       return ok({ ok: true, purged: true });
     }
 
     await prisma.post.update({ where: { id: params.id }, data: { deletedAt: new Date() } });
+    await recordAudit(actor, "post.trash", params.id);
     revalidateContent(existing.slug);
     return ok({ ok: true, trashed: true });
   } catch (err) {

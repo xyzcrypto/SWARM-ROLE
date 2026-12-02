@@ -4,6 +4,7 @@ import { env } from "@/lib/env";
 import { checkCronAuth, cronAuthFailure } from "@/core/auth/cron-auth";
 import { pushEnabled, sendPush } from "@/lib/push";
 import { dayKey, periodBounds } from "@modules/academy/lib/engine";
+import { purgeExpiredVerificationCodes } from "@core/email/otp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,7 +23,13 @@ export async function GET(req: Request) {
       const { message, status } = cronAuthFailure(auth.reason);
       return fail(message, status);
     }
-    if (!pushEnabled) return ok({ skipped: "push not configured" });
+    // The site's only daily job, so it also carries data retention. Before the
+    // push check: retention must not depend on push being configured.
+    // Expired sign-up and reset codes hold the would-be member's name and
+    // password hash; a signup that is never finished used to keep them for
+    // ever (audit R-20).
+    const purgedCodes = await purgeExpiredVerificationCodes();
+    if (!pushEnabled) return ok({ skipped: "push not configured", purgedCodes });
 
     const now = Date.now();
     const today = dayKey(now);
@@ -33,7 +40,7 @@ export async function GET(req: Request) {
       orderBy: { streak: "desc" },
       take: MAX,
     });
-    if (!atRisk.length) return ok({ sent: 0, atRisk: 0 });
+    if (!atRisk.length) return ok({ sent: 0, atRisk: 0, purgedCodes });
 
     const streakOf = new Map(atRisk.map((p) => [p.userId, p.streak]));
     const subs = await prisma.pushSubscription.findMany({
@@ -59,7 +66,7 @@ export async function GET(req: Request) {
       else if (r === "gone") dead.push(subs[i].id);
     });
     if (dead.length) await prisma.pushSubscription.deleteMany({ where: { id: { in: dead } } });
-    return ok({ sent, atRisk: atRisk.length, devices: subs.length, removed: dead.length });
+    return ok({ sent, atRisk: atRisk.length, devices: subs.length, removed: dead.length, purgedCodes });
   } catch (err) {
     return handleError(err, "academy:remind");
   }

@@ -24,6 +24,7 @@ export async function GET(req: Request) {
         targetId: true,
         detail: true,
         createdAt: true,
+        actorLabel: true,
         actor: { select: { name: true, email: true } },
       },
     });
@@ -37,7 +38,7 @@ export async function GET(req: Request) {
         targetId: r.targetId,
         detail: r.detail,
         createdAt: r.createdAt.toISOString(),
-        actorName: r.actor.name ?? r.actor.email,
+        actorName: r.actor?.name ?? r.actor?.email ?? r.actorLabel ?? "Deleted staff account",
       })),
       nextCursor: hasMore ? page[page.length - 1]!.id : null,
     });

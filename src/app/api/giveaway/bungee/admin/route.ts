@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { recordAudit } from "@core/auth/audit";
 import { fail, requirePermission } from "@/lib/api";
 import { rateLimit } from "@/lib/ratelimit";
 import { listEntries, setEntryStatus, setOpen, STATUSES } from "@modules/giveaway/lib/entry";
@@ -34,9 +35,12 @@ export async function PATCH(req: Request) {
     if (!parsed.success) return fail("Invalid request.", 400);
     if ("open" in parsed.data) {
       await setOpen(parsed.data.open);
+      await recordAudit(me, "giveaway.open", null, { open: parsed.data.open });
       return json({ ok: true, open: parsed.data.open }, PRIVATE);
     }
-    return json({ ok: true, entry: await setEntryStatus(parsed.data.id, parsed.data.status, parsed.data.note) }, PRIVATE);
+    const entry = await setEntryStatus(parsed.data.id, parsed.data.status, parsed.data.note);
+    await recordAudit(me, "giveaway.status", parsed.data.id, { status: parsed.data.status });
+    return json({ ok: true, entry }, PRIVATE);
   } catch (err) {
     return academyError(err, "giveaway:bungee:admin:patch");
   }

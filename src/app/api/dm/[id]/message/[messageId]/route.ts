@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isBlockedEitherWay } from "@modules/messages/lib/dm-gate";
 import { prisma } from "@/lib/prisma";
 import { ok, fail, handleError, getSessionUser, isCuid } from "@/lib/api";
 import { rateLimit } from "@/lib/ratelimit";
@@ -71,6 +72,12 @@ export async function PATCH(req: Request, props: Ctx) {
     if (isMediaBody(msg.body)) return fail("Photos, GIFs and voice messages can't be edited.", 400);
     if (!canEditMessage(msg.createdAt)) {
       return fail("Messages can only be edited within 15 minutes of sending.", 403);
+    }
+    // An edit changes what the other person reads, so it is a send in all but
+    // name: once either side has blocked the other, it is refused like a new
+    // message would be (audit R-17). Deleting your own message stays allowed.
+    if (await isBlockedEitherWay(me.id, otherId(msg.conversation, me.id))) {
+      return fail("You can't edit messages in this conversation.", 403);
     }
 
     const editedAt = new Date();

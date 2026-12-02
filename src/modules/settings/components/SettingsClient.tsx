@@ -522,7 +522,61 @@ function SecurityPanel({ user }: { user: SettingsUser }) {
           .
         </div>
       )}
+      <SignOutEverywhere />
       <DangerZone hasPassword={user.hasPassword} />
+    </div>
+  );
+}
+
+/**
+ * Ends every session, this device included (audit R-19): for a lost phone or
+ * a shared computer, without having to change the password.
+ */
+function SignOutEverywhere() {
+  const router = useRouter();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function signOutAll() {
+    setError("");
+    setBusy(true);
+    try {
+      const res = await fetch("/api/profile/sessions", { method: "DELETE" });
+      if (!res.ok) {
+        setError((await res.json().catch(() => ({}))).error || "Could not sign out of your devices.");
+        return;
+      }
+      await signOut({ redirect: false });
+      router.push("/login");
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="surface space-y-3 rounded-2xl p-5 sm:p-6">
+      <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Signed-in devices</p>
+      <p className="text-sm text-zinc-400">
+        Signed in on a shared or lost device? Sign out everywhere, including here. You will need to log in again on each device.
+      </p>
+      {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300 ring-1 ring-red-500/20">{error}</p>}
+      {asking ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={signOutAll} disabled={busy} className="btn-gold disabled:opacity-60">
+            {busy ? "Signing out…" : "Yes, sign out everywhere"}
+          </button>
+          <button type="button" onClick={() => setAsking(false)} disabled={busy} className="btn-ghost">
+            Cancel
+          </button>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setAsking(true)} className="btn-secondary">
+          Sign out of all devices
+        </button>
+      )}
     </div>
   );
 }

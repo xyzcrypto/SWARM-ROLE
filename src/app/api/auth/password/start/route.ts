@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { ok, handleError, fail } from "@/lib/api";
@@ -37,21 +38,27 @@ export async function POST(req: Request) {
       where: { email },
       select: { id: true, passwordHash: true },
     });
-    let devCode: string | undefined;
-    if (user && user.passwordHash) {
+    if (!user || !user.passwordHash) return ok({ ok: true });
+
+    // Local development without an email provider shows the code in the
+    // response, so it has to exist before we answer.
+    if (!emailEnabled && process.env.NODE_ENV !== "production") {
+      const devCode = await issueCode(email, "reset");
+      return ok({ ok: true, devCode });
+    }
+
+    // Everywhere else the code and the email are made AFTER the response
+    // (audit R-14). Doing them first made a real account answer measurably
+    // slower than an unknown email (a database write plus an email API call),
+    // which told an attacker which emails have accounts.
+    after(async () => {
       const code = await issueCode(email, "reset");
       const { subject, html, text } = otpEmail(code, "reset");
       const sent = await sendEmail(email, subject, html, text);
-      // A delivery failure must NOT change the response shape - returning a 502
-      // only for real accounts would let an attacker enumerate which emails
-      // exist. Log server-side; the client always gets the same generic success.
-      if (emailEnabled && !sent.ok) {
-        console.error("[password:start] reset email send failed (generic success still returned)");
-      }
-      if (!emailEnabled && process.env.NODE_ENV !== "production") devCode = code;
-    }
-
-    return ok({ ok: true, ...(devCode ? { devCode } : {}) });
+      // Logged, never reflected in the response: that too would reveal the account.
+      if (emailEnabled && !sent.ok) console.error("[password:start] reset email send failed");
+    });
+    return ok({ ok: true });
   } catch (err) {
     return handleError(err, "password:start");
   }

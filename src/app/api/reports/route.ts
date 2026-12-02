@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { recordAudit } from "@core/auth/audit";
 import { prisma } from "@/lib/prisma";
 import { ok, fail, handleError, requirePermission, isCuid } from "@/lib/api";
 import { rateLimit } from "@/lib/ratelimit";
@@ -119,6 +120,7 @@ export async function PATCH(req: Request) {
     if (!isCuid(parsed.data.id)) return fail("Invalid report.", 400);
 
     await prisma.report.update({ where: { id: parsed.data.id }, data: { status: parsed.data.status } });
+    await recordAudit(actor, "report.status", parsed.data.id, { status: parsed.data.status });
     return ok({ id: parsed.data.id, status: parsed.data.status });
   } catch (err) {
     return handleError(err, "reports:patch");

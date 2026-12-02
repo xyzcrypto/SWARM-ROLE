@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { recordAudit } from "@core/auth/audit";
 import { prisma } from "@/lib/prisma";
 import { ok, fail, handleError, requirePermission, isCuid } from "@/lib/api";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
@@ -34,6 +35,7 @@ export async function PATCH(req: Request, props: { params: Promise<{ id: string 
       data: { membership: parsed.data.membership },
       select: { id: true, membership: true },
     });
+    await recordAudit(actor, "membership.update", user.id, { membership: user.membership });
 
     // Real-time: tell the affected user's browser (so their Premium icon updates
     // instantly) and refresh the admin member list live.

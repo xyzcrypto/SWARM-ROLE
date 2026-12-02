@@ -5,6 +5,42 @@ changed, components changed, design improvements, performance improvements.
 
 ---
 
+## 2026-12-02 (196) — Security batch 3: reset timing, blocked DM edits, data retention, audit trail, sign out everywhere
+
+Risk IDs refer to the private security docs pack (1-security/02).
+
+- **R-14: a password reset no longer reveals whether an account exists.**
+  - **Before:** a real account answered after a database write and an email API call;
+    an unknown email answered at once.
+  - **Now:** the code and email are made in `after()`, so both paths answer equally fast.
+    Only local development without an email provider still awaits the code.
+  - **Measured locally:** existing 6–9 ms vs unknown 4–5 ms. The code is still issued.
+- **R-17:** a blocked conversation can no longer be edited. The edit handler now refuses
+  once either side has blocked the other, like a new message. Deleting your own message
+  stays allowed.
+- **R-20:** abandoned sign-ups no longer keep the name and password hash for ever. The
+  daily cron purges expired verification codes (`purgeExpiredVerificationCodes()`
+  existed but was never called), and it does so even when push is not configured.
+- **R-18: the staff audit trail is complete and survives account deletion.**
+  - `AdminAudit.actorId` is now nullable with `onDelete: SetNull` (was `Cascade`), plus
+    an `actorLabel` snapshot. Deleting a staff account no longer erases what they did.
+  - New entries via `recordAudit()`: Premium grants, post trash and permanent delete,
+    every chat moderation action, report status changes, and giveaway open/close and
+    entry status.
+  - Verified: granting and removing Premium shows both entries, with the actor, in
+    Dashboard → Activity.
+- **R-19:** Settings → "Sign out of all devices" ends every session, this one included.
+  It reuses the password-change revocation stamp and deletes `Session` rows. Verified:
+  with two signed-in devices, both are signed out within the 60 s refresh, and a fresh
+  login works.
+
+**Schema:** `AdminAudit.actorId` drops NOT NULL, the foreign key becomes `SET NULL`, and
+`actorLabel` is added. Additive, no data loss; applied by the production `db push`.
+
+Tests: `security-batch-3.test.ts` (new, 7). 2,001 tests pass.
+
+---
+
 ## 2026-12-02 (195) — zod 4 (closes the high advisory), with plain-language validation messages
 
 **Why:** `npm audit` reported one High advisory in a runtime dependency: zod < 4.6.6 can

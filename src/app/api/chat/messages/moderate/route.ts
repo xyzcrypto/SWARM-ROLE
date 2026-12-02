@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { recordAudit } from "@core/auth/audit";
 import { prisma } from "@/lib/prisma";
 import { ok, fail, handleError, requirePermission, isCuid } from "@/lib/api";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
@@ -97,6 +98,7 @@ export async function POST(req: Request) {
       // connected client is not a thing to do on a bulk action. Clients treat
       // it as "your view of history is stale, refetch".
       if (count > 0) await broadcastChatEvent({ event: "messages_restored", payload: { count } });
+      await recordAudit(actor, `chat.${action}`, null, { restored: count });
       return ok({ ok: true, restored: count });
     }
 
@@ -112,6 +114,7 @@ export async function POST(req: Request) {
       const pinnedAt = action === "pin" ? new Date() : null;
       await prisma.chatMessage.update({ where: { id }, data: { pinnedAt } });
       await broadcastChatEvent({ event: "message_pinned", payload: { id, pinned: action === "pin" } });
+      await recordAudit(actor, `chat.${action}`, id);
       return ok({ ok: true, pinned: action === "pin" });
     }
 
@@ -135,6 +138,7 @@ export async function POST(req: Request) {
       }
     }
 
+    await recordAudit(actor, `chat.${action}`, id);
     return ok({ ok: true, status: nextStatus });
   } catch (err) {
     return handleError(err, "chat:moderate");
