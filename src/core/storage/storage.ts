@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { stripImageMetadata } from "./strip-metadata";
 import { env, storageEnabled } from "@/lib/env";
 
 const ALLOWED = new Map<string, string>([
@@ -90,6 +91,9 @@ export async function uploadImage(bytes: ArrayBuffer, declaredMime: string): Pro
   if (bytes.byteLength > MAX_UPLOAD_BYTES) {
     return { ok: false, error: "Image is too large (max 5 MB).", status: 413 };
   }
+  // Never store where a photo was taken (audit F-16): EXIF/GPS, XMP and IPTC
+  // are removed here, for every upload path, whatever the browser did.
+  bytes = stripImageMetadata(bytes, mime);
 
   // Store the (client-compressed) image inline as a data URL. Used both when no
   // external Storage is configured AND as a fallback when a configured Storage

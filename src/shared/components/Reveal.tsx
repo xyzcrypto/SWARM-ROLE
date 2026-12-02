@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, type Variants } from "framer-motion";
-import type { ReactNode } from "react";
+import { motion, useInView, type Variants } from "framer-motion";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { cn } from "@shared/utils/utils";
 
 type RevealVariant = "up" | "pop" | "fade" | "blur" | "left" | "right" | "scale";
 
@@ -140,18 +141,37 @@ export function Reveal({
   variant?: RevealVariant;
   className?: string;
 }) {
+  // Content is VISIBLE in the server HTML (audit F-31). It used to be rendered
+  // at opacity 0 and shown only by JS (or a 2.5s CSS failsafe), so on a slow
+  // phone the page looked empty or stuck while the bundle downloaded.
+  //
+  //  - On arrival every Reveal plays a short CSS entrance (`reveal-in`), which
+  //    needs no JS and always ends visible.
+  //  - After hydration, a Reveal that is still BELOW the screen switches to the
+  //    scroll-triggered framer animation: it hides (off screen, so nobody sees
+  //    it) and animates in when scrolled to, as before.
+  //
+  // The element is a motion.div in both modes, so its children never remount;
+  // the switch happens in an effect, after hydration, so the server and the
+  // first client render are identical (CLAUDE.md: no client-only signal may
+  // shape the first render).
+  const ref = useRef<HTMLDivElement>(null);
+  const [scroll, setScroll] = useState(false);
+  const inView = useInView(ref, { once: true, margin: "-70px" });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el && el.getBoundingClientRect().top > window.innerHeight) setScroll(true);
+  }, []);
+  const p = presets[variant];
   return (
     <motion.div
-      className={className}
-      // Failsafe hook: globals.css reveals [data-reveal] if hydration has not
-      // happened 2.5s after load. framer renders `initial="hidden"` into the
-      // server HTML as opacity 0, so without JS this content was invisible.
-      data-reveal=""
-      variants={presets[variant]}
+      ref={ref}
+      className={cn(!scroll && "reveal-in", className)}
+      style={!scroll && delay ? ({ animationDelay: `${(delay * STEP).toFixed(2)}s` } as CSSProperties) : undefined}
+      variants={{ hidden: { ...(p.hidden as object), transition: { type: false } }, show: p.show }}
       custom={delay}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: "-70px" }}
+      initial={false}
+      animate={!scroll || inView ? "show" : "hidden"}
     >
       {children}
     </motion.div>

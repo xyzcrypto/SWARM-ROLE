@@ -51,17 +51,22 @@ export function RealtimeSession({ url, anonKey }: { url: string; anonKey: string
   const liveRef = useRef(false);
 
   useEffect(() => {
-    if (!url || !anonKey) return;
+    // Signed-in members only (audit F-14). Every anonymous tab used to hold its
+    // own Supabase Realtime connection just to be counted in the admin's
+    // "online" tile, and the plan caps simultaneous connections: a campaign
+    // spike of visitors could use them all up and break live chat and the live
+    // quiz for members. Visitor counts belong to analytics, not to realtime.
+    if (!url || !anonKey || !userId) return;
     let cleanup: (() => void) | undefined;
     let cancelled = false;
 
     (async () => {
       if (cancelled) return;
 
-      // Global presence for the live-visitor count. This is the consumer that
+      // Global presence for the live-member count. This is the consumer that
       // REPRESENTS the tab, so it owns the presence key; the dashboard tile and
       // the online-set hooks are observers on the same shared topic.
-      const presenceKey = userId || `guest-${Math.random().toString(36).slice(2)}`;
+      const presenceKey = userId;
       const site = joinSharedChannel(url, anonKey, "site-visitors", presenceKey);
       const offStatus = site.onStatus((status) => {
         liveRef.current = status === "SUBSCRIBED";
@@ -69,18 +74,15 @@ export function RealtimeSession({ url, anonKey }: { url: string; anonKey: string
       });
 
       // Per-user channel: live membership changes → refresh the session.
-      let userCh: ReturnType<typeof joinSharedChannel> | null = null;
-      if (userId) {
-        userCh = joinSharedChannel(url, anonKey, `user:${userId}`);
-        userCh.onBroadcast("membership_changed", () => update());
-        // Staff permissions changed → refresh the session so gates update live.
-        userCh.onBroadcast("access_changed", () => update());
-      }
+      const userCh = joinSharedChannel(url, anonKey, `user:${userId}`);
+      userCh.onBroadcast("membership_changed", () => update());
+      // Staff permissions changed → refresh the session so gates update live.
+      userCh.onBroadcast("access_changed", () => update());
 
       cleanup = () => {
         offStatus();
         site.release();
-        userCh?.release();
+        userCh.release();
       };
     })();
 

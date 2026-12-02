@@ -58,10 +58,14 @@ describe("content the server renders is never hidden until JS runs", () => {
     expect(read("src/app/academy/academy.css")).toMatch(/@keyframes acad-in/);
   });
 
-  it("<Reveal> content shows on its own if hydration has not happened 2.5s after load", () => {
-    expect(read("src/shared/components/Reveal.tsx")).toMatch(/data-reveal=""/);
-    expect(read("src/modules/notifications/components/PwaSetup.tsx")).toMatch(/document\.documentElement\.dataset\.hydrated = "1";/);
-    expect(read("src/app/globals.css")).toMatch(/html:not\(\[data-hydrated\]\) \[data-reveal\] \{\s*animation: reveal-failsafe 0\.4s ease-out 2\.5s forwards;/);
+  // Was: invisible until hydration, with a 2.5s CSS failsafe. Now visible in
+  // the server HTML with a JS-free entrance (audit F-31).
+  it("<Reveal> content is visible without JS: server renders it shown, and the entrance is CSS", () => {
+    const r = read("src/shared/components/Reveal.tsx");
+    expect(r).toMatch(/initial=\{false\}/);
+    expect(r).toMatch(/animate=\{!scroll \|\| inView \? "show" : "hidden"\}/);
+    expect(r).not.toMatch(/initial="hidden"/);
+    expect(read("src/app/globals.css")).toMatch(/\.reveal-in \{\s*animation: reveal-in 0\.5s cubic-bezier\(0\.22, 1, 0\.36, 1\) backwards;/);
   });
 });
 

@@ -3055,20 +3055,18 @@ html:not(.dark) .soon-veil { background-image: linear-gradient(to bottom, rgb(24
 }
 
 /* ----------------------------------------------------------------
-   Reveal failsafe
+   Reveal entrance (audit F-31)
    ----------------------------------------------------------------
-   <Reveal> (framer-motion, scroll-triggered) is rendered by the server at
-   opacity 0 and only becomes visible once the JS has hydrated. If that is
-   slow (a weak phone on mobile data) or never happens (a chunk failed to
-   load across a deploy), the page looked blank or "stuck" with its content
-   present but invisible. Until PwaSetup marks the document hydrated, this
-   brings the content in after 2.5s on its own. An animation (not a plain
-   rule) because only an animation outranks framer's inline style. */
-html:not([data-hydrated]) [data-reveal] {
-  animation: reveal-failsafe 0.4s ease-out 2.5s forwards;
+   <Reveal> content is visible in the server HTML. This short CSS entrance
+   plays on arrival with no JS at all, and `backwards` fill means it ends on
+   the element's own styles, so framer can take over afterwards for content
+   below the fold (see Reveal.tsx). It replaces the old failsafe, which kept
+   content invisible for up to 2.5s until JS arrived. */
+.reveal-in {
+  animation: reveal-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
-@keyframes reveal-failsafe {
-  to { opacity: 1; transform: none; filter: none; }
+@keyframes reveal-in {
+  from { opacity: 0; transform: translateY(12px); }
 }
 
 /* Learning calendar (profile): five steps of gold. Global because the
