@@ -175,15 +175,15 @@ export function RiskPanel({ trades, initialProfile }: { trades: SerializedTrade[
           <div className="grid grid-cols-1 gap-3 rounded-2xl border border-gold-500/20 bg-gold-500/[0.04] p-4 sm:grid-cols-3">
             <div>
               <p className="text-[0.6875rem] uppercase tracking-wide text-zinc-500">Position size</p>
-              <p className="mono text-lg font-semibold text-gold-200">{sizeResult.size.toLocaleString(undefined, { maximumFractionDigits: 6 })}</p>
+              <p className="mono text-lg font-semibold text-gold-200">{sizeResult.size.toLocaleString("en-US", { maximumFractionDigits: 6 })}</p>
             </div>
             <div>
               <p className="text-[0.6875rem] uppercase tracking-wide text-zinc-500">Notional</p>
-              <p className="mono text-lg font-semibold text-zinc-100">${sizeResult.notional.toLocaleString(undefined, { maximumFractionDigits: 2 })}</p>
+              <p className="mono text-lg font-semibold text-zinc-100">${sizeResult.notional.toLocaleString("en-US", { maximumFractionDigits: 2 })}</p>
             </div>
             <div>
               <p className="text-[0.6875rem] uppercase tracking-wide text-zinc-500">$ at risk</p>
-              <p className="mono text-lg font-semibold text-rose-300">${sizeResult.riskUsd.toLocaleString(undefined, { maximumFractionDigits: 2 })}</p>
+              <p className="mono text-lg font-semibold text-rose-300">${sizeResult.riskUsd.toLocaleString("en-US", { maximumFractionDigits: 2 })}</p>
             </div>
           </div>
         ) : (

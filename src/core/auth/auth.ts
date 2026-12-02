@@ -11,6 +11,8 @@ import { prisma } from "@/lib/prisma";
 import { googleEnabled, githubEnabled, twitterEnabled, isAdminEmail, adminEmails } from "@/lib/env";
 import { verifyCode } from "@/lib/otp";
 import { rateLimit, clientIpFromHeaders } from "@/lib/ratelimit";
+import { ACCOUNT_LOCK_AFTER, ACCOUNT_LOCK_MS, clearPair, pairLocked, recordPairFailure } from "@core/auth/login-guard";
+import { sendEmail } from "@core/email/email";
 import { generateUniqueUsername } from "@/lib/username";
 import { pickPrimaryVerifiedEmail, publicImageUrl } from "@/lib/utils";
 
@@ -274,10 +276,10 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
-        // Brute-force lockout check from the already fetched user record.
-        const MAX_FAILED = 5;
-        const LOCK_MS = 15 * 60 * 1000;
-        if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
+        // Brute-force lockout, in two layers (audit F-24, see login-guard.ts):
+        // this email from THIS IP first, then the whole account only after
+        // ACCOUNT_LOCK_AFTER failures in a row from anywhere.
+        if ((await pairLocked(email, ip)) || (user.lockedUntil && user.lockedUntil.getTime() > Date.now())) {
           // Same normalization for the locked-account fast path.
           await bcrypt.compare(password, DUMMY_BCRYPT_HASH);
           return null;
@@ -292,24 +294,36 @@ export const authOptions: NextAuthOptions = {
           // parallelization). Prisma's `increment` compiles to a single
           // UPDATE ... SET x = x + 1, which Postgres row-locks, so parallel
           // requests serialize correctly here.
-          const updated = await prisma.user
-            .update({
-              where: { id: user.id },
-              data: { failedLoginCount: { increment: 1 } },
-              select: { failedLoginCount: true },
-            })
-            .catch(() => null);
-          if (updated && updated.failedLoginCount >= MAX_FAILED) {
+          const [updated] = await Promise.all([
+            prisma.user
+              .update({
+                where: { id: user.id },
+                data: { failedLoginCount: { increment: 1 } },
+                select: { failedLoginCount: true },
+              })
+              .catch(() => null),
+            recordPairFailure(email, ip),
+          ]);
+          if (updated && updated.failedLoginCount >= ACCOUNT_LOCK_AFTER) {
             await prisma.user
               .update({
                 where: { id: user.id },
-                data: { failedLoginCount: 0, lockedUntil: new Date(Date.now() + LOCK_MS) },
+                data: { failedLoginCount: 0, lockedUntil: new Date(Date.now() + ACCOUNT_LOCK_MS) },
               })
               .catch(() => null);
+            // Tell the member, so a lock they did not cause is not a mystery
+            // and they can reset their password. Best-effort.
+            await sendEmail(
+              user.email,
+              "Sign-in to your XYZ Crypto account is paused for 15 minutes",
+              `<p>We saw ${ACCOUNT_LOCK_AFTER} wrong passwords in a row for your account, so password sign-in is paused for 15 minutes.</p><p>If this was you, wait 15 minutes and try again. If it was not you, reset your password now at <a href="https://xyzcrypto.io/forgot-password">xyzcrypto.io/forgot-password</a>.</p>`,
+              `We saw ${ACCOUNT_LOCK_AFTER} wrong passwords in a row for your account, so password sign-in is paused for 15 minutes.\n\nIf this was you, wait 15 minutes and try again. If it was not you, reset your password now at https://xyzcrypto.io/forgot-password`
+            ).catch(() => null);
           }
           return null;
         }
         // Success: clear any accumulated failure state.
+        await clearPair(email, ip);
         if (user.failedLoginCount || user.lockedUntil) {
           await prisma.user
             .update({ where: { id: user.id }, data: { failedLoginCount: 0, lockedUntil: null } })

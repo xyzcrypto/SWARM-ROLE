@@ -60,10 +60,10 @@ const getCard = cache(async (id: string) => {
 export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const params = await props.params;
   const card = await getCard(params.id);
-  if (!card) return { title: "Points Value - XYZ Crypto" };
+  if (!card) return { title: "Points Value - XYZ Crypto", robots: { index: false, follow: true } };
   const platform = card.platform || "Perp DEX";
   const usd = card.usd ?? 0;
-  const title = `$${usd.toLocaleString(undefined, { maximumFractionDigits: 0 })} estimated points value - ${platform}`;
+  const title = `$${usd.toLocaleString("en-US", { maximumFractionDigits: 0 })} estimated points value - ${platform}`;
   const description = "Estimate what your points could be worth - try the free calculator on XYZ Crypto.";
   // ⚠️ NOT under `/api/`, and that is the whole point.
   //
@@ -91,6 +91,10 @@ export async function generateMetadata(props: { params: Promise<{ id: string }> 
     description,
     openGraph: { title, description, images: [img], type: "website" },
     twitter: { card: "summary_large_image", title, description, images: [img] },
+    // A share card is for people following a link, not a page to rank: thin
+    // and one per calculation (audit F-12). Crawlers that render the card
+    // (X, WhatsApp) do not need indexing.
+    robots: { index: false, follow: true },
   };
 }
 
@@ -118,10 +122,10 @@ export default async function PointsValueSharePage(props: { params: Promise<{ id
               <div>
                 <p className="text-xs uppercase tracking-wide text-zinc-500">{platform} points, estimated at</p>
                 <p className="mono mt-1 text-4xl font-bold text-gold-gradient">
-                  ${usd.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                  ${usd.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                 </p>
                 <p className="mt-1 text-sm text-zinc-500">
-                  {sharePct.toFixed(4)}% share · {tokens.toLocaleString(undefined, { maximumFractionDigits: 0 })} tokens (est.)
+                  {sharePct.toFixed(4)}% share · {tokens.toLocaleString("en-US", { maximumFractionDigits: 0 })} tokens (est.)
                 </p>
               </div>
               <PointsShareActions imageUrl={image} platform={platform} usd={usd} />

@@ -140,7 +140,7 @@ export function TradeForm({ onSubmit, onCancel, busy }: { onSubmit: (t: NewTrade
           value={dollarAmount}
           onChange={setDollarAmount}
           suffix="USD"
-          hint={Number(price) > 0 && sizeUnits > 0 ? `≈ ${sizeUnits.toLocaleString(undefined, { maximumFractionDigits: 6 })} units` : "Enter entry price first"}
+          hint={Number(price) > 0 && sizeUnits > 0 ? `≈ ${sizeUnits.toLocaleString("en-US", { maximumFractionDigits: 6 })} units` : "Enter entry price first"}
         />
         <CalcField label="Fee" value={fee} onChange={setFee} suffix="USD" />
       </div>

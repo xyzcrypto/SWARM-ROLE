@@ -13,7 +13,7 @@ export async function GET(req: Request) {
     const q = (new URL(req.url).searchParams.get("q") || "").trim();
     if (q.length < 2) return ok({ results: [] });
 
-    const { success } = await rateLimit("subscribe", clientIp(req)); // reuse a generous IP bucket
+    const { success } = await rateLimit("search", clientIp(req));
     if (!success) return ok({ results: [] });
 
     const rows = await prisma.post

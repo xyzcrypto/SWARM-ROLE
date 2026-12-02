@@ -172,9 +172,11 @@ export function XBoard({
         )}
       </div>
 
+      {/* A neutral note, never the feed's own error text (audit F-08): the
+          API sends only that the numbers are behind, not why. */}
       {board?.sync.lastError && (
-        <p className="rounded-xl border border-red-400/30 bg-red-400/5 px-3 py-2 text-xs text-red-300">
-          The X data feed reported a problem, so numbers may be behind: <span className="font-mono">{board.sync.lastError}</span>
+        <p className="rounded-xl border border-hairline bg-surface-2 px-3 py-2 text-xs text-content-muted">
+          Live numbers are catching up. Some figures may be a little behind for now.
         </p>
       )}
 

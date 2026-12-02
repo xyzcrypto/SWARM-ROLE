@@ -16,6 +16,7 @@ import { PauseOffscreenAnimations } from "@/components/PauseOffscreenAnimations"
 import { CommandPaletteMount } from "@/components/CommandPaletteMount";
 import { BottomNavMount } from "@/components/BottomNavMount";
 import { CustomizeSheetMount } from "@shared/components/CustomizeSheetMount";
+import { SkipLink } from "@shared/components/SkipLink";
 import { GlobalPressFeedback } from "@shared/components/GlobalPressFeedback";
 import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/jsonld";
 import { SITE_URL, GSC_VERIFICATION } from "@/lib/seo";
@@ -23,7 +24,10 @@ import { env } from "@/lib/env";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  alternates: { canonical: "/" },
+  // No `alternates.canonical` here. Next merges root metadata into EVERY page,
+  // so a root canonical of "/" told Google that any page without its own was
+  // really the homepage (audit F-12). The homepage sets its own; other pages
+  // set theirs through pageSeo().
   robots: {
     index: true,
     follow: true,
@@ -216,6 +220,7 @@ export default function RootLayout({
             click, the saved offset on back/forward. Pairs with
             SameRouteTopScroll above, which covers clicking a link to the page
             you are already on - no navigation, so this never fires for it. */}
+        <SkipLink />
         <RouteScroll />
         <NavProgress />
         <Providers>

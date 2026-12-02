@@ -31,7 +31,7 @@ import { cn, formatDate, formatDateTime, publicImageUrl } from "@/lib/utils";
 import { schemaOrThrow } from "@/lib/db-error";
 import { normalizeUsername } from "@/lib/profile";
 import { safeHref } from "@/lib/links";
-import { fetchExtraSocials } from "@/lib/user-socials";
+import { fetchExtraSocials, EMPTY_SOCIALS } from "@modules/profile/lib/user-socials";
 
 // ISR: profiles render on demand (never at build) and cache for 60s; profile
 // edits call revalidatePath so changes show immediately.
@@ -81,11 +81,17 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const user = await getProfile(params.username);
   if (!user) return { title: "Profile not found" };
   const title = user.name ? `${user.name} (@${user.username})` : `@${user.username}`;
+  // "Private" promises only the name and photo (Settings -> Privacy). The bio
+  // used to go into the page description and link previews, and search engines
+  // were invited in (audit F-03). Now: no bio, and not indexed.
+  const isPrivate = user.profileVisibility === "private";
+  const bio = isPrivate ? null : user.bio;
   return {
     title,
-    description: user.bio ?? `${title} on XYZ Crypto.`,
+    description: bio ?? `${title} on XYZ Crypto.`,
     alternates: { canonical: `/u/${user.username}` },
-    openGraph: { title, description: user.bio ?? undefined, images: user.image ? [user.image] : undefined },
+    ...(isPrivate ? { robots: { index: false, follow: false } } : {}),
+    openGraph: { title, description: bio ?? undefined, images: user.image ? [user.image] : undefined },
   };
 }
 
@@ -113,10 +119,12 @@ export default async function ProfilePage(props: Props) {
         },
       })
       .catch(() => []),
-    fetchExtraSocials({ id: user.id }),
+    // A private profile shows only its name and photo, so its socials and
+    // follow counts are not even read (audit F-03).
+    isPrivate ? Promise.resolve(EMPTY_SOCIALS) : fetchExtraSocials({ id: user.id }),
     // Follow counts - guarded so an un-migrated DB (no Follow table) shows 0.
-    prisma.follow.count({ where: { followingId: user.id } }).catch(() => 0),
-    prisma.follow.count({ where: { followerId: user.id } }).catch(() => 0),
+    isPrivate ? Promise.resolve(0) : prisma.follow.count({ where: { followingId: user.id } }).catch(() => 0),
+    isPrivate ? Promise.resolve(0) : prisma.follow.count({ where: { followerId: user.id } }).catch(() => 0),
     // Public Journal Activity, only rows whose source is still public - guarded
     // so an un-migrated DB (no JournalActivity table) shows an empty feed.
     publicJournalActivity(user.id, 8).catch(() => []),
@@ -161,7 +169,7 @@ export default async function ProfilePage(props: Props) {
   const websiteHref = user.website ? safeHref(user.website) : null;
   // Each social shows its BRAND colour always (not just on hover), on a tinted
   // ring that matches — colourful + instantly recognisable.
-  const socials = [
+  const socials = isPrivate ? [] : [
     websiteHref && { href: websiteHref, Icon: Globe as SocialIcon, label: "Website", color: "text-gold-300", ring: "border-gold-500/30 hover:border-gold-500/60 hover:bg-gold-500/10" },
     user.twitter && { href: `https://x.com/${user.twitter}`, Icon: XIcon as SocialIcon, label: `@${user.twitter}`, color: "text-zinc-100", ring: "border-white/15 hover:border-white/40 hover:bg-white/10" },
     user.telegram && { href: `https://t.me/${user.telegram}`, Icon: TelegramIcon as SocialIcon, label: user.telegram, color: "text-sky-400", ring: "border-sky-500/30 hover:border-sky-500/60 hover:bg-sky-500/10" },
@@ -181,7 +189,7 @@ export default async function ProfilePage(props: Props) {
           means no node, which beats emitting one with a broken url. */}
       {user.username && (
         <>
-          <JsonLd data={personJsonLd({ ...user, username: user.username })} />
+          {!isPrivate && <JsonLd data={personJsonLd({ ...user, username: user.username })} />}
           <JsonLd
             data={breadcrumbJsonLd([
               { name: "Home", path: "/" },
@@ -202,7 +210,7 @@ export default async function ProfilePage(props: Props) {
           <Reveal variant="blur">
           <div className={cn("glass overflow-hidden rounded-3xl", isPremium && "ring-1 ring-gold-500/40 shadow-gold")}>
             <div className="relative h-32 w-full sm:h-40">
-              <ProfileBannerImage bannerImage={user.bannerImage} />
+              <ProfileBannerImage bannerImage={isPrivate ? null : user.bannerImage} />
               {/* Premium wash: a quiet gold vignette blended over the banner (or the
                   plain gradient when there isn't one) - not a different banner, just
                   a warmer tint that reads as "premium" without competing with it. */}
@@ -287,15 +295,15 @@ export default async function ProfilePage(props: Props) {
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 {isPremium && <PremiumBadge />}
                 {isAdmin && <Badge tone="mint">Team</Badge>}
-                <Badge tone="neutral">Joined {formatDate(user.createdAt)}</Badge>
+                {!isPrivate && <Badge tone="neutral">Joined {formatDate(user.createdAt)}</Badge>}
               </div>
 
-              {user.bio && (
+              {!isPrivate && user.bio && (
                 <p className="mt-4 max-w-2xl whitespace-pre-line text-[0.9375rem] leading-relaxed text-zinc-300">{user.bio}</p>
               )}
 
               <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
-                {user.location && (
+                {!isPrivate && user.location && (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-zinc-400">
                     <MapPin className="h-4 w-4 text-zinc-500" />
                     {user.location}
@@ -325,13 +333,15 @@ export default async function ProfilePage(props: Props) {
                   line of its own. Sitting here also puts them next to the
                   Posts/Comments/Likes cards directly below - numbers with
                   numbers. */}
-              <ProfileFollow
-                username={user.username!}
-                profileId={user.id}
-                initialFollowers={followersCount}
-                initialFollowing={followingCount}
-                className="mt-5 border-t border-white/10 pt-5"
-              />
+              {!isPrivate && (
+                <ProfileFollow
+                  username={user.username!}
+                  profileId={user.id}
+                  initialFollowers={followersCount}
+                  initialFollowing={followingCount}
+                  className="mt-5 border-t border-white/10 pt-5"
+                />
+              )}
             </div>
           </div>
           </Reveal>

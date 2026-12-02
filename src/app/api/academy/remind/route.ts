@@ -17,7 +17,7 @@ const MAX = 1000;
 
 export async function GET(req: Request) {
   try {
-    const auth = checkCronAuth(env.CRON_SECRET, req.headers.get("authorization"), new URL(req.url).searchParams.get("secret"));
+    const auth = checkCronAuth(env.CRON_SECRET, req.headers.get("authorization"));
     if (!auth.ok) {
       const { message, status } = cronAuthFailure(auth.reason);
       return fail(message, status);

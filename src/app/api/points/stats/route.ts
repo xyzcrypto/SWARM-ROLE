@@ -73,7 +73,7 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const ip = clientIp(req);
-    const { success } = await rateLimit("subscribe", ip);
+    const { success } = await rateLimit("pointsStats", ip);
     if (!success) return ok({ ok: true, rateLimited: true });
     // Anonymous by design (guests use the calculator too), so the public
     // figure is bounded per IP per day instead (audit F-13).

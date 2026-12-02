@@ -56,7 +56,7 @@ const VISIBILITIES = [
 ];
 
 function money(n: number): string {
-  return `${n >= 0 ? "" : "-"}$${Math.abs(n).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+  return `${n >= 0 ? "" : "-"}$${Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 }
 
 export function ChallengesPanel({ isPremium }: { isPremium: boolean }) {
@@ -354,7 +354,7 @@ function ChallengeDayTracker({
                 <span className="mono text-zinc-500">{formatDateWithDay(day)}</span>
                 {bucket && (
                   <span className={cn("mono rounded-full px-1.5 py-0.5 text-[0.625rem]", bucket.pnl >= 0 ? "bg-mint-500/10 text-mint-300" : "bg-rose-500/10 text-rose-300")}>
-                    {bucket.pnl >= 0 ? "+" : ""}${bucket.pnl.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                    {bucket.pnl >= 0 ? "+" : ""}${bucket.pnl.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                   </span>
                 )}
                 {note?.mood && <span className={cn("rounded-full px-1.5 py-0.5 text-[0.625rem] ring-1", MOOD_TONE[note.mood])}>{note.mood}</span>}

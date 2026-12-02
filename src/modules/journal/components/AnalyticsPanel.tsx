@@ -38,7 +38,7 @@ function StatTile({ label, value, tone = "plain", hint }: { label: string; value
 }
 
 function money(n: number): string {
-  return `${n >= 0 ? "" : "-"}$${Math.abs(n).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  return `${n >= 0 ? "" : "-"}$${Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 }
 
 function BreakdownTable({ title, groups, labelFor }: { title: string; groups: ReturnType<typeof groupBy>; labelFor?: (key: string) => string }) {

@@ -40,7 +40,12 @@ export async function GET(req: Request) {
     const replies = sp.get("replies") === "1";
     const board = await cachedBoard(v as VenueFilter, w, replies);
     after(runIndex);
-    return NextResponse.json(board, {
+    // The vendor's raw error text (it was a rate-limit message about our API
+    // plan) was shown to every visitor (audit F-08). This response is public
+    // and cached, so it carries only THAT the feed is behind, never why; the
+    // detail stays in the indexer's server logs.
+    const body = board.sync.lastError ? { ...board, sync: { ...board.sync, lastError: "delayed" } } : board;
+    return NextResponse.json(body, {
       // Literal on purpose: markets-poll-alignment.test.ts reads it. Keep equal to BOARD_TTL.
       headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" },
     });

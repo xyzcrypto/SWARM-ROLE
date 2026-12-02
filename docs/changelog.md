@@ -5,6 +5,75 @@ changed, components changed, design improvements, performance improvements.
 
 ---
 
+## 2026-12-02 (193) — Fixes from the December audit: private profiles, lockout abuse, cron secret, rate limits, SEO, indexes
+
+The first batch of developer fixes from the December 2026 audit (a private docs pack
+delivered to the owner, not committed because the repository is public). Finding IDs
+refer to that pack.
+
+**Privacy and security**
+- **F-03 (High): "Private" profiles now show only the name and photo.** Settings has
+  promised exactly that, but a private profile still showed:
+  - bio, location, social links, banner, join date and follower counts;
+  - the bio in its page description and link previews;
+  - Person structured data, a sitemap listing and no `noindex`.
+
+  Fix:
+  - none of these are sent;
+  - the page is `noindex, nofollow`;
+  - it is left out of the sitemap;
+  - `/api/follow` returns no counts to anyone but the owner.
+
+  Verified on a local server.
+- **F-24: a stranger can no longer keep a member locked out.**
+  - **Before:** five wrong passwords from anywhere locked the account for 15 minutes.
+  - **Now:**
+    - five failures lock only that email from that IP (Redis counter, hashed key);
+    - the whole account locks after 20 in a row;
+    - the member is emailed when that happens;
+    - a successful sign-in clears the IP-level count.
+  - **Verified locally:** after 5 wrong passwords the right one still signs in; after 20
+    the account locks and the email is attempted.
+- **F-25:** the cron secret is accepted only as an `Authorization` header. The
+  `?secret=` form is gone: secrets in URLs end up in logs. Both workflows and Vercel cron
+  already send the header, and a test pins that.
+- **F-08:** `/creators` showed every visitor the X data vendor's raw error (a rate-limit
+  message about our API plan). The public, cached API now says only that the feed is
+  behind; the detail stays in server logs. The page shows a neutral note.
+
+**Reliability**
+- **F-18:** page views, post search and the points calculator borrowed the newsletter's
+  10/min/IP bucket, so ordinary browsing could make search return nothing. They now have
+  their own buckets: `pageView` 60/min, `search` 30/min, `pointsStats` 20/min.
+- **F-13:** the Journal formatted numbers and dates in the browser's locale, which differs
+  from the server's for Indian readers (hydration error #418). Numbers are now pinned to
+  `en-US` and dates to the UTC `formatDate`, in 8 files.
+
+**Search engines**
+- **F-12:** the root layout's `canonical: "/"` leaked into every page without its own,
+  telling Google they were the homepage. It is removed; the homepage keeps its own.
+  Points share cards are `noindex`.
+- **F-21:** `/points` added to the sitemap.
+
+**Scale and hygiene**
+- **F-27:** 19 foreign keys had no index, among them comments, posts, likes, chat and DM
+  authors, reactions and poll votes. Each now has one. The change is additive and is
+  applied by the production `db push`.
+- **F-32:** a "Skip to content" link is now the first thing a keyboard user reaches.
+- **F-22:** `npm run lint` fails above 78 warnings (today's count), so warnings cannot
+  keep growing unnoticed (36 → 78 since August).
+
+**Not in this batch:**
+- **F-36 CodeQL:** depends on whether the repository goes back to private (see the
+  comment in `security.yml`).
+- **Larger changes, each needing its own PR:** zod 4 upgrade (F-09), private DM media
+  (F-16), private realtime channels (F-38), Academy audio out of git (F-15).
+- **Owner-only:** Sentry, Sentinel, branch rules, backups, preview database.
+
+Tests: `audit-fixes-2026-12.test.ts` (new, 14). `cron-auth` updated (header only).
+
+---
+
 ## 2026-11-28 (192) — Every page fits every screen, from a 320px phone to a 4K TV
 
 **How it was measured:** 41 pages × 11 viewports: 320, 360, 375 and 414 (phones),
