@@ -5,6 +5,54 @@ changed, components changed, design improvements, performance improvements.
 
 ---
 
+## 2026-12-02 (195) — zod 4 (closes the high advisory), with plain-language validation messages
+
+**Why:** `npm audit` reported one High advisory in a runtime dependency: zod < 4.6.6 can
+exhaust memory while validating oversized constrained collections (GHSA-mrhx-c7xc-m3w5,
+audit F-09). The only fix is zod 4. zod 4.6.7 is now installed, and the dependency tree
+holds a single copy (eslint's plugin shares it).
+
+**What zod 4 changed here.** Only three places used APIs that changed, out of 71 files
+that use zod:
+- **Giveaway form:** `z.literal(true, { errorMap })` is gone in zod 4, so it now uses
+  `{ error }`. The message is the same.
+- **Academy admin config (silent change):** in zod 4, `z.record(z.enum([...]))` requires
+  **every** enum key. A saved XP config missing one difficulty would have stopped saving.
+  It is now `z.partialRecord`, which keeps zod 3's behaviour.
+- **env.ts:** `.flatten()` is deprecated; it now uses `z.flattenError()`.
+- **Checked and unchanged:** the one object `.default({})` (no inner defaults, so the
+  behaviour is identical), every array `.default([])`, and `.url()` / `.email()`
+  (deprecated forms, still supported).
+
+**Messages members read.** Many routes return the first validation issue to the member.
+zod 4's built-in wording is written for developers. `src/shared/utils/zod-messages.ts`
+sets a global fallback that names the field, loaded by the shared API helper that every
+validating route imports:
+
+| Case | zod 3 | zod 4 default | Now |
+|---|---|---|---|
+| Missing field | "Required" | "Invalid input: expected string, received undefined" | "Entry price is required." |
+| Short password | "String must contain at least 8 character(s)" | "Too small: expected string to have >=8 characters" | "Password must be at least 8 characters." |
+
+A schema's own message (`.min(8, "…")`) still wins.
+
+**Verified on a local production build:**
+- Sign-in works.
+- A chat message sends.
+- A journal trade is created with every default applied (type, visibility, tags, fee 0).
+- Empty feedback returns "Message is required.".
+- A trade without fills returns "Fills is required.".
+
+Tests: `zod-4-upgrade.test.ts` (new, 6). It covers:
+- the installed version is ≥ 4.6.6;
+- every message case;
+- custom messages still win;
+- the partial record.
+
+All 1,994 tests pass.
+
+---
+
 ## 2026-12-02 (194) — Audit batch 2: content visible without JS, members-only realtime, no photo location data
 
 **F-31: content no longer waits for JavaScript to become visible.**
