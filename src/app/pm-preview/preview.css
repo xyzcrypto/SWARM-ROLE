@@ -644,3 +644,47 @@
 .pm-promo-img-dark { width: 7rem; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 25%); mask-image: linear-gradient(90deg, transparent 0, #000 25%); }
 .pm-promo > img.pm-promo-img-dark { position: absolute; right: 0; bottom: 0; left: auto; z-index: 0; }
 .pm-root .pm-promo > img.pm-promo-img-dark { position: absolute; right: 0; bottom: 0; left: auto; z-index: 0; }
+
+/* Round 7: light sidebar — swoosh sits in the flow, between Members and the promo,
+   exactly as in the reference; no detached glow band */
+.pm-side { background: linear-gradient(180deg, #00120d 0%, #001810 50%, #001b13 100%); }
+.pm-root img.pm-swoosh { position: relative; top: auto; right: auto; display: block; align-self: flex-end;
+  width: 11.25rem; height: auto; margin: 1.25rem -0.9375rem -1.4rem 0; z-index: 0; pointer-events: none; }
+.pm-swoosh + .pm-promo { margin-top: 0; }
+.dark .pm-root img.pm-swoosh { display: none; }
+
+/* Round 7: dark colours per the dark reference */
+.dark .pm-event-icon { background: #120e08; border: 1px solid rgba(240, 180, 60, 0.4); }
+.dark .pm-event-icon svg { color: #f0b62e; }
+.dark .pm-promo-img-dark { display: none !important; }
+.dark .pm-promo-mtn { display: block; width: 100%; height: 4.5rem; left: 0; }
+.dark .pm-promo-mtn .pm-mtn-dark { display: inline; }
+.dark .pm-promo-mtn .pm-mtn-light { display: none; }
+.dark .pm-live { background: radial-gradient(55% 90% at 88% 70%, rgba(226, 160, 40, 0.28), transparent 70%), var(--card); }
+.dark .pm-card { background: linear-gradient(180deg, #0c0c0e, #08090b); }
+.dark .pm-stat.s4 { background: linear-gradient(180deg, #120d1d, #0c0913); }
+.dark .pm-q.q1 { background: linear-gradient(160deg, #33207a, #1a1040); }
+.dark .pm-q.q2 { background: linear-gradient(160deg, #0f3a5c, #082033); }
+.dark .pm-q.q3 { background: linear-gradient(160deg, #0f4a1e, #07240e); }
+.dark .pm-q.q4 { background: linear-gradient(160deg, #46300c, #221705); }
+.dark .pm-q.q5 { background: linear-gradient(160deg, #3d1460, #1d0a30); }
+.dark .pm-q.q6 { background: linear-gradient(160deg, #1c1d22, #101114); }
+.dark .pm-path.p1 { background: linear-gradient(160deg, #4a228a, #241045); }
+.dark .pm-path.p2 { background: linear-gradient(160deg, #0d4670, #071f33); }
+.dark .pm-path.p3 { background: linear-gradient(160deg, #0a5a40, #042a1d); }
+.dark .pm-path.p4 { background: linear-gradient(160deg, #147a18, #08360a); }
+.dark .pm-nav-item { font-weight: 500; }
+.pm-side { background:
+    radial-gradient(70% 22% at 85% 55%, rgba(30, 150, 90, 0.35), transparent 70%),
+    linear-gradient(180deg, #00140e 0%, #01241a 45%, #023322 62%, #00160f 100%); }
+.pm-root img.pm-swoosh { margin: 0.25rem -0.9375rem -1.6rem 0; width: 12rem;
+  -webkit-mask-image: radial-gradient(75% 70% at 70% 55%, #000 45%, transparent 100%);
+  mask-image: radial-gradient(75% 70% at 70% 55%, #000 45%, transparent 100%); mix-blend-mode: screen; }
+.pm-promo { flex-shrink: 0; position: relative; z-index: 1; }
+.pm-nav, .pm-brand, .pm-me { flex-shrink: 0; }
+.pm-side .pm-me { margin-top: auto; }
+.pm-promo li { font-size: 0.9375rem; font-weight: 600; gap: 0.75rem; }
+.pm-promo-check { background: none; padding: 0; width: 1.25rem; height: 1.25rem; color: #4fdc6a; }
+.pm-promo { background: radial-gradient(90% 70% at 90% 100%, rgba(245, 190, 60, 0.32), transparent 65%), linear-gradient(160deg, rgba(60, 110, 40, 0.55), rgba(15, 45, 20, 0.85) 60%, #122c13); }
+.dark .pm-root .pm-swoosh + .pm-promo { margin-top: auto; }
+.dark .pm-root .pm-side .pm-me { margin-top: 1.25rem; }

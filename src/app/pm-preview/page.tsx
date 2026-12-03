@@ -94,7 +94,6 @@ export default function Preview() {
 
         <nav className="pm-nav">
           <span className="pm-side-streak" aria-hidden />
-          <img src="/pm-preview/swoosh-light.png" alt="" className="pm-only-light pm-swoosh" />
           {nav.map(([Icon, label, extra], i) => (
             <a key={label} className={i === 0 ? "pm-nav-item is-active" : "pm-nav-item"}>
               <Icon className="pm-nav-icon" strokeWidth={1.8} />
@@ -107,6 +106,7 @@ export default function Preview() {
           ))}
         </nav>
 
+        <img src="/pm-preview/swoosh-light.png" alt="" className="pm-only-light pm-swoosh" />
         <div className="pm-promo">
           <div className="pm-promo-title"><Crown className="h-7 w-7" fill="currentColor" strokeWidth={1.5} /> XYZ Premium</div>
           <ul className="pm-only-light-block">
