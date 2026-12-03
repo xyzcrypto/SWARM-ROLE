@@ -43,10 +43,13 @@ function Spark() {
   );
 }
 
-function CardHead({ icon: Icon, title, link }: { icon: React.ElementType; title: string; link?: string }) {
+function CardHead({ icon: Icon, art, title, link }: { icon: React.ElementType; art: string; title: string; link?: string }) {
   return (
     <div className="pm-card-head">
-      <h3><Icon className="pm-head-icon" strokeWidth={2} /> {title}</h3>
+      <h3>
+        <img src={`/pm-preview/ico-${art}.png`} alt="" className="pm-only-light pm-head-art" />
+        <Icon className="pm-only-dark pm-head-icon" strokeWidth={2} /> {title}
+      </h3>
       {link && <a>{link} <ArrowRight className="h-[1.0625rem] w-[1.0625rem]" strokeWidth={2.4} /></a>}
     </div>
   );
@@ -211,7 +214,7 @@ export default function Preview() {
             {/* Continue learning + Live */}
             <div className="pm-row pm-row-1">
               <section className="pm-card pm-pad">
-                <CardHead icon={BookOpen} title="Continue Learning" link="View All" />
+                <CardHead icon={BookOpen} art="book" title="Continue Learning" link="View All" />
                 <div className="pm-learn">
                   <Art name="thumb" className="pm-thumb" />
                   <div className="min-w-0 flex-1">
@@ -229,7 +232,7 @@ export default function Preview() {
                   <path d="M60 200 C 160 165, 200 95, 300 70 L300 200 Z" />
                 </svg>
                 <img src="/pm-preview/mic-dark.png" alt="" className="pm-only-dark pm-mic" />
-                <CardHead icon={Radio} title="Next Live Session" link="View Schedule" />
+                <CardHead icon={Radio} art="live" title="Next Live Session" link="View Schedule" />
                 <div className="pm-live-body">
                   <div className="pm-date"><span>DEC</span><b>05</b></div>
                   <div className="min-w-0 flex-1">
@@ -247,7 +250,7 @@ export default function Preview() {
             {/* Paths + Quick */}
             <div className="pm-row pm-row-2">
               <section className="pm-card pm-pad">
-                <CardHead icon={BarChart3} title="Your Learning Paths" link="View All" />
+                <CardHead icon={BarChart3} art="paths" title="Your Learning Paths" link="View All" />
                 <div className="pm-paths">
                   {paths.map(([Icon, t, n, c]) => (
                     <div key={t} className={`pm-path ${c}`}>
@@ -259,7 +262,7 @@ export default function Preview() {
                 </div>
               </section>
               <section className="pm-card pm-pad">
-                <CardHead icon={Zap} title="Quick Access" />
+                <CardHead icon={Zap} art="bolt" title="Quick Access" />
                 <div className="pm-quick">
                   {quick.map(([Icon, t, c]) => (
                     <div key={t} className={`pm-q ${c}`}>
@@ -305,7 +308,7 @@ export default function Preview() {
 
             <section className="pm-card pm-pad-s pm-events-card">
               <div className="pm-rail-head">
-                <h3><CalendarDays className="pm-rail-icon" strokeWidth={2} /> Upcoming Events</h3>
+                <h3><img src="/pm-preview/ico-cal.png" alt="" className="pm-only-light pm-rail-art" /><CalendarDays className="pm-only-dark pm-rail-icon" strokeWidth={2} /> Upcoming Events</h3>
                 <a className="pm-small">View All <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></a>
               </div>
               <ul className="pm-events">

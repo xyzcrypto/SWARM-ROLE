@@ -548,3 +548,32 @@
 .pm-promo-img { width: 4.5rem; }
 .pm-stat-img { width: 3.5rem; height: 3.5rem; }
 .pm-stat-icon { width: 2.875rem; height: 2.875rem; }
+/* Round 5: coloured header icons (light), heavier headings */
+.pm-head-art { width: 2rem; height: 2rem; object-fit: contain; }
+.pm-rail-art { width: 1.625rem; height: 1.625rem; object-fit: contain; }
+.pm-card-head h3, .pm-rail-head h3 { font-weight: 900; letter-spacing: -0.03em; }
+.pm-learn-title, .pm-live-title, .pm-path-title, .pm-events b, .pm-profile-name, .pm-level b { font-weight: 900; letter-spacing: -0.025em; }
+.pm-q span { font-weight: 700; letter-spacing: -0.02em; }
+.dark .pm-card-head h3, .dark .pm-rail-head h3 { font-weight: 700; letter-spacing: -0.015em; }
+.dark .pm-learn-title, .dark .pm-live-title, .dark .pm-path-title, .dark .pm-events b, .dark .pm-profile-name, .dark .pm-level b { font-weight: 700; }
+/* Round 5b: one-screen fit on every desktop. The layout is drawn at the 1672x941
+   reference in rem, so scaling the root size by the tighter of width/height
+   ratios scales everything together and keeps the whole dashboard on one screen.
+   Desktop only: below 1280px the layout stacks and scrolls normally. */
+@media (min-width: 1280px) {
+  html:has(.pm-page) { font-size: min(calc(100vw / 104.5), calc(100vh / 58.8125)) !important; }
+  .pm-page .pm-main { overflow: hidden; }
+}
+/* Round 5c: fill the screen height too. Rows share the height in the reference
+   proportions (45 / 243 / 89 / 200 / 188 px, rail 160 / 125 / 225 / rest), so a
+   taller screen grows the cards instead of leaving an empty band at the bottom. */
+@media (min-width: 1280px) {
+  .pm-page .pm-main { display: flex; flex-direction: column; height: 100vh; padding-bottom: 0.9rem; }
+  .pm-grid { flex: 1; min-height: 0; }
+  .pm-col { display: grid; grid-template-rows: 2.8125fr 15.1875fr 5.5625fr 12.5fr 11.75fr; }
+  .pm-rail { display: grid; grid-template-rows: 10fr 7.8125fr 14.0625fr 16.5fr; }
+  .pm-ticker, .pm-hero, .pm-stats, .pm-row-1, .pm-row-2, .pm-profile { height: auto; min-height: 0; }
+  .pm-labs { margin-top: 0; }
+  .pm-row > .pm-card, .pm-stats > .pm-card { height: 100%; }
+  .pm-stat { min-height: 0; }
+}
