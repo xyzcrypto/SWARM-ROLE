@@ -1,0 +1,104 @@
+/* XYZ Crypto Premium - theme tokens (Step 1 of the premium redesign).
+ *
+ * Scoped to `.pm-root`, the wrapper the premium shell renders, so nothing here
+ * can change a page outside /premium. Imported by the premium layout only.
+ *
+ * Both themes share ONE set of names, so a component is written once and the
+ * theme is purely which values are live. Components use these through the
+ * Tailwind `pm-*` colors (tailwind.config.ts) and never reach for
+ * `text-zinc-*` / `bg-ink-*`: those are themed by ~240 `html:not(.dark)`
+ * overrides in globals.css, which is the fragile path this area avoids.
+ *
+ * No new hues. Every accent is a step of a scale the site already has:
+ *   deep emerald = mint-700/800, gold = gold-*, purple = violet-*.
+ *
+ * Every text/background pair below is checked for WCAG AA (4.5:1) in both
+ * themes by src/lib/__tests__/premium-tokens.test.ts. Change a value and the
+ * test tells you if it stopped being readable.
+ */
+
+.pm-root {
+  /* Surfaces: off-white page, white cards, a warm intermediate step. */
+  --pm-bg: #f6f5f1;
+  --pm-surface: #ffffff;
+  --pm-surface-2: #faf9f5;
+  --pm-border: rgba(18, 26, 22, 0.1);
+  --pm-border-strong: rgba(18, 26, 22, 0.16);
+
+  /* Text, three tiers. */
+  --pm-text: #121814;
+  --pm-text-muted: #4b544e;
+  --pm-text-subtle: #5f6862;
+
+  /* Primary action: deep emerald in light (mint-800). */
+  --pm-primary: #085d43;
+  --pm-primary-hover: #064a35;
+  --pm-on-primary: #ffffff;
+
+  /* Accents, each as readable text + a soft tint for icon tiles and pills. */
+  --pm-gold: #824f0e;          /* gold-700 */
+  --pm-gold-soft: #fbf2dc;
+  --pm-gold-fill: #e2a72f;     /* gold-400, fills only (bars, active nav), never text */
+  --pm-emerald: #057653;       /* mint-700 */
+  --pm-emerald-soft: #e6f4ed;
+  --pm-emerald-fill: #0bbb7c;  /* mint-500, fills only */
+  --pm-purple: #6d28d9;        /* violet-700 */
+  --pm-purple-soft: #f1ebfc;
+
+  /* Sidebar: deep emerald panel in light, as in the light reference. */
+  --pm-sidebar: #06402f;
+  --pm-sidebar-text: #e4efe9;
+  --pm-sidebar-muted: #a9c3b6;
+  --pm-sidebar-hover: rgba(255, 255, 255, 0.07);
+  --pm-sidebar-active: #ebbd52; /* gold-300 */
+  --pm-sidebar-active-text: #1c1305;
+
+  --pm-ring: #085d43;
+
+  /* Light carries depth in tight, low-alpha shadows, not glow. */
+  --pm-shadow-1: 0 1px 2px rgba(18, 26, 22, 0.05), 0 1px 3px rgba(18, 26, 22, 0.04);
+  --pm-shadow-2: 0 1px 2px rgba(18, 26, 22, 0.05), 0 6px 16px -6px rgba(18, 26, 22, 0.1);
+
+  background-color: var(--pm-bg);
+  color: var(--pm-text);
+}
+
+.dark .pm-root {
+  /* Near-black page, charcoal cards. */
+  --pm-bg: #08080a;
+  --pm-surface: #121215;
+  --pm-surface-2: #19191d;
+  --pm-border: rgba(255, 255, 255, 0.08);
+  --pm-border-strong: rgba(255, 255, 255, 0.14);
+
+  --pm-text: #f3f1eb;
+  --pm-text-muted: #aeaca5;
+  --pm-text-subtle: #8f8d87;
+
+  /* Primary action: soft light gold in dark (gold-300). */
+  --pm-primary: #ebbd52;
+  --pm-primary-hover: #f3d488;
+  --pm-on-primary: #1c1305;
+
+  --pm-gold: #f3d488;          /* gold-200 */
+  --pm-gold-soft: rgba(226, 167, 47, 0.12);
+  --pm-gold-fill: #e2a72f;
+  --pm-emerald: #22d692;       /* mint-400 */
+  --pm-emerald-soft: rgba(11, 187, 124, 0.12);
+  --pm-emerald-fill: #0bbb7c;
+  --pm-purple: #a78bfa;        /* violet-400 */
+  --pm-purple-soft: rgba(139, 92, 246, 0.14);
+
+  --pm-sidebar: #0f0f12;
+  --pm-sidebar-text: #e6e4de;
+  --pm-sidebar-muted: #9a9892;
+  --pm-sidebar-hover: rgba(255, 255, 255, 0.05);
+  --pm-sidebar-active: #ebbd52;
+  --pm-sidebar-active-text: #1c1305;
+
+  --pm-ring: #ebbd52;
+
+  /* Dark separates by surface step and border; shadows stay minimal. */
+  --pm-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --pm-shadow-2: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 20px -8px rgba(0, 0, 0, 0.6);
+}

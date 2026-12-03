@@ -5,6 +5,33 @@ changed, components changed, design improvements, performance improvements.
 
 ---
 
+## 2026-12-03 (197) — Premium redesign, Step 1: theme tokens
+
+First step of the members-only `/premium` dashboard, built to the owner's light and
+dark reference screenshots. Tokens only: no page uses them yet, so nothing on the live
+site changes and no CSS ships until a page imports them.
+
+- **New `src/app/premium/premium-tokens.css`.** One set of `--pm-*` names, values for
+  light (`.pm-root`) and dark (`.dark .pm-root`). Scoped to the premium shell wrapper so
+  it cannot touch any other page.
+  - Light: off-white page, white cards, deep emerald sidebar and primary button
+    (`mint-800`), gold and violet accents.
+  - Dark: near-black page, charcoal cards, soft gold primary (`gold-300`), emerald
+    and violet accents.
+  - **No new hues.** Every accent is a step of an existing scale (`mint`, `gold`,
+    `violet`), per the design-system color rule.
+- **Tailwind `pm-*` colors and `shadow-pm-1/2`** (`tailwind.config.ts`). Premium
+  components use these and not `text-zinc-*`/`bg-ink-*`, which are themed by ~240
+  `html:not(.dark)` overrides that this area deliberately avoids.
+- **Test `premium-tokens.test.ts` (49 checks).**
+  - Every text/background pair is checked against WCAG AA (4.5:1) in both themes,
+    with translucent tints composited over the card first.
+  - Both themes must define the same token names.
+  - Every Tailwind `pm-*` color must point at a token that exists.
+  - Mutation-checked: lowering one text tier to `#9a9a9a` fails 3 checks.
+
+---
+
 ## 2026-12-02 (196) — Security batch 3: reset timing, blocked DM edits, data retention, audit trail, sign out everywhere
 
 Risk IDs refer to the private security docs pack (1-security/02).
