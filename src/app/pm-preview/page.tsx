@@ -91,6 +91,7 @@ export default function Preview() {
 
         <nav className="pm-nav">
           <span className="pm-side-streak" aria-hidden />
+          <img src="/pm-preview/swoosh-light.png" alt="" className="pm-only-light pm-swoosh" />
           {nav.map(([Icon, label, extra], i) => (
             <a key={label} className={i === 0 ? "pm-nav-item is-active" : "pm-nav-item"}>
               <Icon className="pm-nav-icon" strokeWidth={1.8} />
@@ -111,6 +112,7 @@ export default function Preview() {
             ))}
           </ul>
           <p className="pm-only-dark-block pm-promo-text">Full access to Academy, Research, Rewards, Early Access and more.</p>
+          <img src="/pm-preview/promo-light.png" alt="" className="pm-only-light pm-promo-img" />
           <svg viewBox="0 0 260 80" preserveAspectRatio="none" className="pm-promo-mtn" aria-hidden>
             <defs>
               <linearGradient id="pmGoldA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff2b8" /><stop offset=".45" stopColor="#f2bf45" /><stop offset="1" stopColor="#9a6410" /></linearGradient>
@@ -164,7 +166,7 @@ export default function Preview() {
               {coins.map(([s, p, c, cls, g]) => (
                 <span key={s} className="pm-tick">
                   <span className={`pm-coin ${cls}`}>{g}</span>
-                  <b>{s}</b><b>{p}</b><em>{c}</em><Spark />
+                  <b>{s}</b><b>{p}</b><em>{c}</em><Spark /><i className="pm-tsep" />
                 </span>
               ))}
               <span className="pm-mcap">Market Cap: $3.52T <em>+1.78%</em> <ExternalLink className="h-[1.125rem] w-[1.125rem]" strokeWidth={2.2} /></span>
@@ -187,21 +189,21 @@ export default function Preview() {
             {/* Stats */}
             <div className="pm-stats">
               <section className="pm-card pm-stat s1">
-                <Flame3D className="pm-stat-img" />
+                <Flame3D className="pm-stat-img" /><i className="pm-stat-div" />
                 <div><div className="pm-stat-label">Learning Streak</div><div className="pm-stat-value">12 Days <span className="pm-delta"><ArrowUp strokeWidth={3} />+3</span></div></div>
               </section>
               <section className="pm-card pm-stat s2">
-                <Layers className="pm-stat-icon" strokeWidth={1.9} />
+                <Layers className="pm-stat-icon" strokeWidth={1.9} /><i className="pm-stat-div" />
                 <div className="min-w-0 flex-1"><div className="pm-stat-label">Academy Progress</div><div className="pm-stat-value">68% <span className="pm-bar pm-bar-sm"><i style={{ width: "68%" }} /></span></div></div>
               </section>
               <section className="pm-card pm-stat s3">
                 <span className="pm-only-light"><img src="/pm-preview/trophy-light.png" alt="" className="pm-stat-img" /></span>
-                <Trophy className="pm-only-dark pm-stat-icon" strokeWidth={1.9} />
+                <Trophy className="pm-only-dark pm-stat-icon" strokeWidth={1.9} /><i className="pm-stat-div" />
                 <div><div className="pm-stat-label">Community XP</div><div className="pm-stat-value">2,480 XP <span className="pm-delta"><ArrowUp strokeWidth={3} />+320</span></div></div>
               </section>
               <section className="pm-card pm-stat s4">
                 <span className="pm-only-light"><img src="/pm-preview/cert-light.png" alt="" className="pm-stat-img" /></span>
-                <Award className="pm-only-dark pm-stat-icon" strokeWidth={1.9} />
+                <Award className="pm-only-dark pm-stat-icon" strokeWidth={1.9} /><i className="pm-stat-div" />
                 <div><div className="pm-stat-label">Certificates</div><div className="pm-stat-value">04</div></div>
               </section>
             </div>
@@ -221,6 +223,7 @@ export default function Preview() {
                 </div>
               </section>
               <section className="pm-card pm-pad pm-live">
+                <img src="/pm-preview/livewave-light.png" alt="" className="pm-only-light pm-livewave-img" />
                 <svg viewBox="0 0 300 200" preserveAspectRatio="none" className="pm-live-wave" aria-hidden>
                   <path d="M0 200 C 120 170, 170 60, 300 20 L300 200 Z" />
                   <path d="M60 200 C 160 165, 200 95, 300 70 L300 200 Z" />
@@ -272,6 +275,7 @@ export default function Preview() {
           {/* ───────── Right rail ───────── */}
           <div className="pm-rail">
             <section className="pm-card pm-profile">
+              <img src="/pm-preview/profilecorner-light.png" alt="" className="pm-only-light pm-profile-img" />
               <svg viewBox="0 0 120 80" className="pm-profile-wave" aria-hidden><path d="M20 0 C 60 30, 80 50, 120 50 L120 0 Z" /></svg>
               <div className="flex items-center gap-[0.875rem]">
                 <span className="pm-profile-avatar"><Art name="avatar" className="h-full w-full rounded-full object-cover" /></span>
@@ -315,6 +319,7 @@ export default function Preview() {
             </section>
 
             <section className="pm-labs">
+              <img src="/pm-preview/labs-light.png" alt="" className="pm-only-light pm-labs-img" />
               <svg viewBox="0 0 300 120" preserveAspectRatio="none" className="pm-labs-deco" aria-hidden>
                 <g className="pm-labs-waves">
                   <path d="M0 120 C 80 95, 150 70, 300 40 L300 120Z" fill="rgba(30,160,100,.35)" />
