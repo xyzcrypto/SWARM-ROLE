@@ -577,3 +577,70 @@
   .pm-row > .pm-card, .pm-stats > .pm-card { height: 100%; }
   .pm-stat { min-height: 0; }
 }
+
+/* ── Round 6: dark theme from the owner's dark reference (same layout as light) ── */
+.dark .pm-greet { display: block; }
+.dark .pm-top { justify-content: normal; min-height: 4.6rem; }
+.dark .pm-search { width: 30.125rem; margin: 0 1.25rem 0 0; transform: none; }
+.dark .pm-hero h2 { font-style: italic; font-weight: 900; }
+.dark .pm-hero-art { width: 46%; }
+.dark .pm-side .pm-nav { padding-bottom: 0; border-bottom: 0; }
+.dark .pm-promo { margin-top: 2.6rem; }
+.dark .pm-nav-item { font-size: 1.1875rem; font-weight: 500; }
+.dark .pm-card-head h3, .dark .pm-rail-head h3 { font-weight: 800; letter-spacing: -0.02em; }
+.dark .pm-learn-title, .dark .pm-live-title, .dark .pm-path-title, .dark .pm-events b, .dark .pm-profile-name, .dark .pm-level b { font-weight: 800; }
+.dark .pm-stat-value { font-weight: 800; }
+.dark .pm-card, .dark .pm-hero { border-color: rgba(214, 170, 90, 0.32); }
+.dark .pm-tsep { display: block; background: rgba(255, 255, 255, 0.14); }
+.dark .pm-mtn-dark { display: none; }
+.pm-promo-img-dark { position: absolute; right: 0; bottom: 0; width: 6rem; height: auto; border-bottom-right-radius: 1rem; z-index: 0; }
+.dark .pm-promo > *:not(.pm-promo-img-dark):not(.pm-promo-mtn) { position: relative; z-index: 1; }
+.dark .pm-labs-peaks { display: none; }
+.pm-labs-img-dark { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: auto; }
+.dark .pm-stat-img { -webkit-mask-image: radial-gradient(circle, #000 60%, transparent 74%); mask-image: radial-gradient(circle, #000 60%, transparent 74%); }
+
+/* Round 6b: rows are locked to the reference proportions (minmax(0, fr) never
+   grows with content); content is fitted inside each card instead. */
+@media (min-width: 1280px) {
+  .pm-col { grid-template-rows: minmax(0, 2.8125fr) minmax(0, 15.1875fr) minmax(0, 5.5625fr) minmax(0, 12.5fr) minmax(0, 11.75fr); }
+  .pm-rail { grid-template-rows: minmax(0, 10fr) minmax(0, 7.8125fr) minmax(0, 14.0625fr) minmax(0, 16.5fr); }
+  .pm-ticker, .pm-hero, .pm-stats, .pm-row-1, .pm-row-2 { height: 100%; }
+  .pm-stats { grid-template-rows: minmax(0, 1fr); }
+  .pm-row { grid-template-rows: minmax(0, 1fr); }
+  .pm-row > .pm-card { display: flex; flex-direction: column; min-height: 0; }
+  .pm-learn, .pm-live-body { flex: 1; min-height: 0; }
+  .pm-paths, .pm-quick { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .pm-path, .pm-q { height: auto; min-height: 0; }
+  .pm-thumb { height: 100%; max-height: 8rem; }
+  .pm-rail > * { min-height: 0; }
+  .pm-stat-div { margin: 0.9rem 0; }
+}
+/* Hero rhythm per reference: eyebrow ~33px from the top, buttons end ~23px from the bottom */
+.pm-hero { padding: 1.35rem 1.75rem 1.2rem; }
+.pm-hero h2 { margin-top: 0.15rem; }
+.pm-hero p { margin-top: 0.25rem; }
+.pm-hero-cta { margin-top: 1.05rem; }
+.pm-card-head { padding-bottom: 0.45rem; margin-bottom: 0.55rem; }
+.pm-pad { padding: 0.7rem 1rem 0.75rem; }
+.pm-learn-title { margin-top: 0; }
+.pm-learn-sub { margin-top: 0.2rem; }
+.pm-learn-prog { margin-top: 0.45rem; }
+.pm-learn .pm-btn-gold { margin-top: 0.45rem; }
+.pm-path-icon { width: 2rem; height: 2rem; }
+.pm-q-icon { width: 2.125rem; height: 2.125rem; }
+@media (min-width: 1280px) {
+  .pm-grid { grid-template-rows: minmax(0, 1fr); }
+  .pm-col, .pm-rail { height: 100%; min-height: 0; }
+}
+@media (min-width: 1280px) {
+  .pm-rail { grid-template-rows: minmax(0, 10fr) minmax(0, 7.8125fr) minmax(0, 14.75fr) minmax(0, 15.8fr); }
+}
+.pm-event-icon { width: 2.625rem; height: 2.625rem; }
+.pm-event-icon svg { width: 1.5rem; height: 1.5rem; }
+.pm-events li { padding: 0.35rem 0; }
+.pm-events-card .pm-rail-head { margin-bottom: 0.4rem; }
+.pm-promo-img-dark { width: 9.5rem; border-bottom-right-radius: 1rem;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 35%); mask-image: linear-gradient(90deg, transparent 0, #000 35%); }
+.pm-promo-img-dark { width: 7rem; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 25%); mask-image: linear-gradient(90deg, transparent 0, #000 25%); }
+.pm-promo > img.pm-promo-img-dark { position: absolute; right: 0; bottom: 0; left: auto; z-index: 0; }
+.pm-root .pm-promo > img.pm-promo-img-dark { position: absolute; right: 0; bottom: 0; left: auto; z-index: 0; }

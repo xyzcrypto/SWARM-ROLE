@@ -7,7 +7,7 @@ import "./preview.css";
 import {
   Home, GraduationCap, Users, Radio, BarChart3, Gem, Gift, FlaskConical, MessageSquare, ChevronDown, Search, Bell,
   CalendarDays, Layers, BookOpen, ArrowRight, Play, Clock, Link2, Zap, LayoutGrid, Settings, Crown, Check,
-  ExternalLink, ChevronRight, ArrowUp, BellRing, ChartNoAxesColumnIncreasing, Award, Trophy, Flame,
+  ExternalLink, ArrowUp, BellRing, ChartNoAxesColumnIncreasing, Award, Trophy, 
 } from "lucide-react";
 
 const nav = [
@@ -30,7 +30,7 @@ function Flame3D({ className }: { className: string }) {
   return (
     <>
       <img src="/pm-preview/flame-light.png" alt="" className={`pm-only-light ${className}`} />
-      <Flame className={`pm-only-dark pm-flame-dark ${className}`} fill="currentColor" strokeWidth={1.2} />
+      <img src="/pm-preview/flame-dark.png" alt="" className={`pm-only-dark ${className}`} />
     </>
   );
 }
@@ -48,7 +48,7 @@ function CardHead({ icon: Icon, art, title, link }: { icon: React.ElementType; a
     <div className="pm-card-head">
       <h3>
         <img src={`/pm-preview/ico-${art}.png`} alt="" className="pm-only-light pm-head-art" />
-        <Icon className="pm-only-dark pm-head-icon" strokeWidth={2} /> {title}
+        <img src={`/pm-preview/ico-${art}-dark.png`} alt="" className="pm-only-dark pm-head-art" /> {title}
       </h3>
       {link && <a>{link} <ArrowRight className="h-[1.0625rem] w-[1.0625rem]" strokeWidth={2.4} /></a>}
     </div>
@@ -116,6 +116,7 @@ export default function Preview() {
           </ul>
           <p className="pm-only-dark-block pm-promo-text">Full access to Academy, Research, Rewards, Early Access and more.</p>
           <img src="/pm-preview/promo-light.png" alt="" className="pm-only-light pm-promo-img" />
+          <img src="/pm-preview/promo-dark.png" alt="" className="pm-only-dark pm-promo-img-dark" />
           <svg viewBox="0 0 260 80" preserveAspectRatio="none" className="pm-promo-mtn" aria-hidden>
             <defs>
               <linearGradient id="pmGoldA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff2b8" /><stop offset=".45" stopColor="#f2bf45" /><stop offset="1" stopColor="#9a6410" /></linearGradient>
@@ -196,17 +197,17 @@ export default function Preview() {
                 <div><div className="pm-stat-label">Learning Streak</div><div className="pm-stat-value">12 Days <span className="pm-delta"><ArrowUp strokeWidth={3} />+3</span></div></div>
               </section>
               <section className="pm-card pm-stat s2">
-                <Layers className="pm-stat-icon" strokeWidth={1.9} /><i className="pm-stat-div" />
+                <Layers className="pm-only-light pm-stat-icon" strokeWidth={1.9} /><img src="/pm-preview/layers-dark.png" alt="" className="pm-only-dark pm-stat-img" /><i className="pm-stat-div" />
                 <div className="min-w-0 flex-1"><div className="pm-stat-label">Academy Progress</div><div className="pm-stat-value">68% <span className="pm-bar pm-bar-sm"><i style={{ width: "68%" }} /></span></div></div>
               </section>
               <section className="pm-card pm-stat s3">
                 <span className="pm-only-light"><img src="/pm-preview/trophy-light.png" alt="" className="pm-stat-img" /></span>
-                <Trophy className="pm-only-dark pm-stat-icon" strokeWidth={1.9} /><i className="pm-stat-div" />
+                <img src="/pm-preview/trophy-dark.png" alt="" className="pm-only-dark pm-stat-img" /><i className="pm-stat-div" />
                 <div><div className="pm-stat-label">Community XP</div><div className="pm-stat-value">2,480 XP <span className="pm-delta"><ArrowUp strokeWidth={3} />+320</span></div></div>
               </section>
               <section className="pm-card pm-stat s4">
                 <span className="pm-only-light"><img src="/pm-preview/cert-light.png" alt="" className="pm-stat-img" /></span>
-                <Award className="pm-only-dark pm-stat-icon" strokeWidth={1.9} /><i className="pm-stat-div" />
+                <img src="/pm-preview/cert-dark.png" alt="" className="pm-only-dark pm-stat-img" /><i className="pm-stat-div" />
                 <div><div className="pm-stat-label">Certificates</div><div className="pm-stat-value">04</div></div>
               </section>
             </div>
@@ -294,7 +295,7 @@ export default function Preview() {
             <section className="pm-card pm-pad-s">
               <div className="pm-rail-head">
                 <h3><Flame3D className="h-[1.75rem] w-[1.5rem] object-contain" /> Your Streak</h3>
-                <a><span className="pm-only-light">View</span> <ArrowRight className="pm-only-light h-[1.125rem] w-[1.125rem]" strokeWidth={2.4} /><ChevronRight className="pm-only-dark h-5 w-5" strokeWidth={2.2} /></a>
+                <a>View <ArrowRight className="h-[1.125rem] w-[1.125rem]" strokeWidth={2.4} /></a>
               </div>
               <div className="pm-week">
                 {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, i) => (
@@ -308,7 +309,7 @@ export default function Preview() {
 
             <section className="pm-card pm-pad-s pm-events-card">
               <div className="pm-rail-head">
-                <h3><img src="/pm-preview/ico-cal.png" alt="" className="pm-only-light pm-rail-art" /><CalendarDays className="pm-only-dark pm-rail-icon" strokeWidth={2} /> Upcoming Events</h3>
+                <h3><img src="/pm-preview/ico-cal.png" alt="" className="pm-only-light pm-rail-art" /><img src="/pm-preview/ico-cal-dark.png" alt="" className="pm-only-dark pm-rail-art" /> Upcoming Events</h3>
                 <a className="pm-small">View All <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></a>
               </div>
               <ul className="pm-events">
@@ -323,6 +324,7 @@ export default function Preview() {
 
             <section className="pm-labs">
               <img src="/pm-preview/labs-light.png" alt="" className="pm-only-light pm-labs-img" />
+              <img src="/pm-preview/labs-dark.png" alt="" className="pm-only-dark pm-labs-img-dark" />
               <svg viewBox="0 0 300 120" preserveAspectRatio="none" className="pm-labs-deco" aria-hidden>
                 <g className="pm-labs-waves">
                   <path d="M0 120 C 80 95, 150 70, 300 40 L300 120Z" fill="rgba(30,160,100,.35)" />
