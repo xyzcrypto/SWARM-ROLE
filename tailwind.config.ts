@@ -159,6 +159,37 @@ const config: Config = {
         // text-mint-*/text-red-* so new UI is readable in both themes.
         "data-up": "var(--data-up)",
         "data-down": "var(--data-down)",
+        // Premium area tokens (src/app/premium/premium-tokens.css). Defined only
+        // inside `.pm-root`, so these classes resolve to nothing elsewhere: use
+        // them in /premium only. Same names in both themes, values swap.
+        pm: {
+          bg: "var(--pm-bg)",
+          surface: "var(--pm-surface)",
+          "surface-2": "var(--pm-surface-2)",
+          border: "var(--pm-border)",
+          "border-strong": "var(--pm-border-strong)",
+          text: "var(--pm-text)",
+          "text-muted": "var(--pm-text-muted)",
+          "text-subtle": "var(--pm-text-subtle)",
+          primary: "var(--pm-primary)",
+          "primary-hover": "var(--pm-primary-hover)",
+          "on-primary": "var(--pm-on-primary)",
+          gold: "var(--pm-gold)",
+          "gold-soft": "var(--pm-gold-soft)",
+          "gold-fill": "var(--pm-gold-fill)",
+          emerald: "var(--pm-emerald)",
+          "emerald-soft": "var(--pm-emerald-soft)",
+          "emerald-fill": "var(--pm-emerald-fill)",
+          purple: "var(--pm-purple)",
+          "purple-soft": "var(--pm-purple-soft)",
+          sidebar: "var(--pm-sidebar)",
+          "sidebar-text": "var(--pm-sidebar-text)",
+          "sidebar-muted": "var(--pm-sidebar-muted)",
+          "sidebar-hover": "var(--pm-sidebar-hover)",
+          "sidebar-active": "var(--pm-sidebar-active)",
+          "sidebar-active-text": "var(--pm-sidebar-active-text)",
+          ring: "var(--pm-ring)",
+        },
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
@@ -204,7 +235,10 @@ const config: Config = {
         "mint-shine": "linear-gradient(135deg,#0bbb7c 0%,#22d692 50%,#54e8ad 100%)",
       },
       boxShadow: {
-        gold: "0 0 0 1px rgba(226,167,47,0.2), 0 24px 70px -24px rgba(226,167,47,0.4)",
+        // Premium area elevation (premium-tokens.css), theme-aware.
+        "pm-1": "var(--pm-shadow-1)",
+        "pm-2": "var(--pm-shadow-2)",
+        gold:"0 0 0 1px rgba(226,167,47,0.2), 0 24px 70px -24px rgba(226,167,47,0.4)",
         "gold-sm": "0 10px 34px -14px rgba(226,167,47,0.5)",
         mint: "0 10px 34px -12px rgba(11,187,124,0.45)",
         elevate: "0 1px 0 0 rgba(255,255,255,0.04) inset, 0 24px 60px -28px rgba(0,0,0,0.8)",
