@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { recordAudit } from "@core/auth/audit";
 import { publicImageUrl } from "@/lib/utils";
 import { notifyOwner } from "@modules/notifications/lib/notify-owner";
 import { uploadImage } from "@/lib/storage";
@@ -187,7 +188,7 @@ export async function adminList(status: string | null, cursor: string | null) {
 }
 
 /** Sets a status. Marking a member's feedback "done" pays XP_SHIPPED once. */
-export async function adminSetStatus(staffId: string, id: string, status: (typeof STATUSES)[number]) {
+export async function adminSetStatus(staff: { id: string; email?: string | null }, id: string, status: (typeof STATUSES)[number]) {
   const result = await prisma.$transaction(async (tx) => {
     const row = await tx.feedback.update({ where: { id }, data: { status }, select: { id: true, userId: true, status: true } });
     let paid = 0;
@@ -197,9 +198,7 @@ export async function adminSetStatus(staffId: string, id: string, status: (typeo
     return { id: row.id, status: row.status, paid, userId: row.userId };
   });
   // Outside the transaction: a failed insert there would abort the status change.
-  await prisma.adminAudit
-    .create({ data: { actorId: staffId, action: "feedback.status", targetId: result.userId, detail: JSON.stringify({ id, status }) } })
-    .catch(() => undefined);
+  await recordAudit(staff, "feedback.status", result.userId, { id, status });
   if (result.paid) await pingBoards("xp").catch(() => undefined);
   return { id: result.id, status: result.status, paid: result.paid };
 }

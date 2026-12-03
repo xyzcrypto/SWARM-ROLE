@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     if (!success) return fail("Too many changes at once. Wait a moment.", 429);
     const parsed = adminOp.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Invalid request.", 400);
-    return json(await runAdminOp(me.id, parsed.data), PRIVATE);
+    return json(await runAdminOp(me, parsed.data), PRIVATE);
   } catch (err) {
     if ((err as { code?: string })?.code === "P2002") return fail("That slug is already used.", 409);
     return academyError(err, "admin:academy:post");

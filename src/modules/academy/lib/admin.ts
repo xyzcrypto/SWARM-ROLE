@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { recordAudit } from "@core/auth/audit";
 import { publicImageUrl } from "@/lib/utils";
 import { DIFFICULTIES, DEFAULT_CONFIG, type AcademyConfigShape } from "./config";
 import { moduleInput, questionInput } from "./content-schema";
@@ -131,25 +132,27 @@ function revalidateAcademy() {
   }
 }
 
-async function audit(actorId: string, action: string, detail: unknown, targetId?: string | null) {
-  await prisma.adminAudit
-    .create({ data: { actorId, action: `academy.${action}`, targetId: targetId ?? null, detail: JSON.stringify(detail).slice(0, 500) } })
-    .catch(() => null);
+type AuditActor = { id: string; email?: string | null };
+
+// Through recordAudit so the row keeps the actor's email (audit R-18).
+function audit(actor: AuditActor, action: string, detail: Record<string, unknown>, targetId?: string | null) {
+  return recordAudit(actor, `academy.${action}`, targetId, detail);
 }
 
-export async function runAdminOp(actorId: string, op: AdminOp) {
+export async function runAdminOp(actor: AuditActor, op: AdminOp) {
+  const actorId = actor.id;
   switch (op.op) {
     case "category.save": {
       const data = { slug: op.slug, title: op.title, tagline: op.tagline, icon: op.icon, order: op.order, published: op.published };
       const row = op.id ? await prisma.academyCategory.update({ where: { id: op.id }, data }) : await prisma.academyCategory.create({ data });
       revalidateAcademy();
-      await audit(actorId, op.op, { slug: op.slug });
+      await audit(actor, op.op, { slug: op.slug });
       return { id: row.id };
     }
     case "category.delete": {
       await prisma.academyCategory.delete({ where: { id: op.id } });
       revalidateAcademy();
-      await audit(actorId, op.op, { id: op.id });
+      await audit(actor, op.op, { id: op.id });
       return { ok: true };
     }
     case "module.save": {
@@ -170,13 +173,13 @@ export async function runAdminOp(actorId: string, op: AdminOp) {
       };
       const row = op.id ? await prisma.academyModule.update({ where: { id: op.id }, data }) : await prisma.academyModule.create({ data });
       revalidateAcademy();
-      await audit(actorId, op.op, { slug: d.slug });
+      await audit(actor, op.op, { slug: d.slug });
       return { id: row.id };
     }
     case "module.delete": {
       await prisma.academyModule.delete({ where: { id: op.id } });
       revalidateAcademy();
-      await audit(actorId, op.op, { id: op.id });
+      await audit(actor, op.op, { id: op.id });
       return { ok: true };
     }
     case "question.save": {
@@ -192,7 +195,7 @@ export async function runAdminOp(actorId: string, op: AdminOp) {
         active: op.active,
       };
       const row = op.id ? await prisma.academyQuestion.update({ where: { id: op.id }, data }) : await prisma.academyQuestion.create({ data });
-      await audit(actorId, op.op, { id: row.id });
+      await audit(actor, op.op, { id: row.id });
       return { id: row.id };
     }
     case "question.delete": {
@@ -200,7 +203,7 @@ export async function runAdminOp(actorId: string, op: AdminOp) {
       const used = await prisma.academyAnswer.findFirst({ where: { questionId: op.id }, select: { id: true } });
       if (used) await prisma.academyQuestion.update({ where: { id: op.id }, data: { active: false } });
       else await prisma.academyQuestion.delete({ where: { id: op.id } });
-      await audit(actorId, op.op, { id: op.id, archived: !!used });
+      await audit(actor, op.op, { id: op.id, archived: !!used });
       return { ok: true, archived: !!used };
     }
     case "config.save": {
@@ -209,25 +212,25 @@ export async function runAdminOp(actorId: string, op: AdminOp) {
       let value = parsed.data;
       if (op.key === "levels") value = [...(value as { xp: number }[])].sort((a, b) => a.xp - b.xp).map((l, i) => (i === 0 ? { ...l, xp: 0 } : l));
       await saveConfig(op.key, value);
-      await audit(actorId, op.op, { key: op.key });
+      await audit(actor, op.op, { key: op.key });
       return { config: await loadConfig() };
     }
     case "config.reset": {
       await prisma.academyConfig.deleteMany({ where: { key: op.key } });
       await saveConfig(op.key, DEFAULT_CONFIG[op.key]);
-      await audit(actorId, op.op, { key: op.key });
+      await audit(actor, op.op, { key: op.key });
       return { config: await loadConfig() };
     }
     case "live.create": {
       if (op.scheduledAt < Date.now() - 60_000) throw new QuizError("Pick a time in the future.", 400);
       const row = await createLive({ ...op, difficulty: op.difficulty as never, createdById: actorId });
-      await audit(actorId, op.op, { id: row.id, title: op.title });
+      await audit(actor, op.op, { id: row.id, title: op.title });
       await pingBoards("xp");
       return { id: row.id };
     }
     case "live.host": {
       await hostLive(op.id, op.action);
-      await audit(actorId, op.op, { id: op.id, action: op.action });
+      await audit(actor, op.op, { id: op.id, action: op.action });
       return { ok: true };
     }
     case "cert.issue": {
@@ -236,7 +239,7 @@ export async function runAdminOp(actorId: string, op: AdminOp) {
       const cert = await issueCertificate({ userId: user.id, kind: op.kind, periodKey: op.periodKey, rank: op.rank, score: op.score, issuedById: actorId, title: op.title });
       await checkAchievements(user.id, await loadConfig()).catch(() => []);
       await pingBoards("certificate");
-      await audit(actorId, op.op, { code: cert?.code, kind: op.kind }, user.id);
+      await audit(actor, op.op, { code: cert?.code, kind: op.kind }, user.id);
       return { code: cert?.code };
     }
     case "cert.status": {
@@ -247,7 +250,7 @@ export async function runAdminOp(actorId: string, op: AdminOp) {
       } catch {
         /* ignore */
       }
-      await audit(actorId, op.op, { code: cert.code, status: op.status }, cert.userId);
+      await audit(actor, op.op, { code: cert.code, status: op.status }, cert.userId);
       return { ok: true };
     }
     case "xp.grant": {
@@ -257,7 +260,7 @@ export async function runAdminOp(actorId: string, op: AdminOp) {
         await grant(tx, { userId: user.id, amount: op.amount, reason: "admin", key: `admin:${randomUUID()}`, label: op.note });
       });
       await pingBoards("xp");
-      await audit(actorId, op.op, { amount: op.amount, note: op.note }, user.id);
+      await audit(actor, op.op, { amount: op.amount, note: op.note }, user.id);
       return { ok: true };
     }
     case "finalize":

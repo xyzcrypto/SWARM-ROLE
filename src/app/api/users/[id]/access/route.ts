@@ -5,6 +5,7 @@ import { rateLimit, clientIp } from "@/lib/ratelimit";
 import { broadcastEvent, userChannel } from "@/lib/realtime";
 import { sanitizePermissions, hasPermission, isSuperAdmin } from "@/lib/permissions";
 import { isAdminEmail } from "@/lib/env";
+import { recordAudit } from "@core/auth/audit";
 
 const schema = z.object({ permissions: z.array(z.string()).max(50) });
 
@@ -82,17 +83,10 @@ export async function PATCH(req: Request, props: { params: Promise<{ id: string 
       select: { id: true, permissions: true },
     });
 
-    // Append-only audit trail (best-effort).
-    await prisma.adminAudit
-      .create({
-        data: {
-          actorId: actor.id,
-          action: "access.update",
-          targetId: target.id,
-          detail: JSON.stringify({ permissions: next, kept }),
-        },
-      })
-      .catch(() => null);
+    // Append-only audit trail (best-effort). Through recordAudit, so the row
+    // keeps the actor's email and still names them if their account is
+    // deleted (audit R-18) - this was the one writer left on the old shape.
+    await recordAudit(actor, "access.update", target.id, { permissions: next, kept });
 
     // Push the change so the target's session refreshes its capabilities live.
     await broadcastEvent(userChannel(updated.id), "access_changed", { permissions: updated.permissions });

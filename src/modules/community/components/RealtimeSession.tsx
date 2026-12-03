@@ -78,6 +78,16 @@ export function RealtimeSession({ url, anonKey }: { url: string; anonKey: string
       userCh.onBroadcast("membership_changed", () => update());
       // Staff permissions changed → refresh the session so gates update live.
       userCh.onBroadcast("access_changed", () => update());
+      // Staff suspended this account (audit R-11): end the login in this tab
+      // now, not at the next 60s refresh. The ping only asks for a refresh;
+      // the server decides. These channels are public (audit R-16), so a faked
+      // ping must not be able to sign anyone out, and it cannot: the redirect
+      // happens only if the refreshed session really is gone.
+      userCh.onBroadcast("account_suspended", () => {
+        void update().then((s) => {
+          if (!s?.user) window.location.assign("/login?error=AccountSuspended");
+        });
+      });
 
       cleanup = () => {
         offStatus();

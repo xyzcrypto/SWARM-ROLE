@@ -12,6 +12,7 @@ import { googleEnabled, githubEnabled, twitterEnabled, isAdminEmail, adminEmails
 import { verifyCode } from "@/lib/otp";
 import { rateLimit, clientIpFromHeaders } from "@/lib/ratelimit";
 import { ACCOUNT_LOCK_AFTER, ACCOUNT_LOCK_MS, clearPair, pairLocked, recordPairFailure } from "@core/auth/login-guard";
+import { SUSPENDED_ERROR, accountSuspended, isSuspended } from "@core/auth/suspension";
 import { sendEmail } from "@core/email/email";
 import { generateUniqueUsername } from "@/lib/username";
 import { pickPrimaryVerifiedEmail, publicImageUrl } from "@/lib/utils";
@@ -213,6 +214,10 @@ export const authOptions: NextAuthOptions = {
             }
           }
           if (!user) return null;
+          // A code proves the email, so this path can sign in to an account
+          // that already exists. A suspended one must not get in this way
+          // (audit R-11). Thrown, not `return null`, so the form can say why.
+          if (await accountSuspended({ id: user.id })) throw new Error(SUSPENDED_ERROR);
           return {
             id: user.id,
             name: user.name,
@@ -329,6 +334,12 @@ export const authOptions: NextAuthOptions = {
             .update({ where: { id: user.id }, data: { failedLoginCount: 0, lockedUntil: null } })
             .catch(() => null);
         }
+        // Suspension (audit R-11) is checked only AFTER the password matched.
+        // Before it, a suspended account must look and time exactly like any
+        // other, or this becomes a way to learn who staff have suspended. A
+        // separate one-row read, rather than a column in the lookup above, so
+        // a database without the column yet costs nothing but this check.
+        if (await accountSuspended({ id: user.id })) throw new Error(SUSPENDED_ERROR);
         return {
           id: user.id,
           name: user.name,
@@ -346,8 +357,17 @@ export const authOptions: NextAuthOptions = {
     // vouches for the address. Google does verify Gmail addresses, but Google
     // accounts on other domains can carry an unverified email: refuse those
     // explicitly instead of relying on it (audit F-17).
-    async signIn({ account, profile }) {
+    async signIn({ user, account, profile }) {
       if (account?.provider === "google" && (profile as { email_verified?: boolean } | undefined)?.email_verified !== true) return false;
+      // Suspended accounts cannot come in through Google/GitHub/X either
+      // (audit R-11). Credentials sign-ins were already checked in
+      // authorize(), so they skip the second read. Looked up by email, the
+      // same key the adapter links accounts on. Returning a path sends the
+      // browser to the login page with the reason, instead of NextAuth's
+      // generic error page.
+      if (account?.provider !== "credentials" && user?.email && (await accountSuspended({ email: user.email }))) {
+        return `/login?error=${SUSPENDED_ERROR}`;
+      }
       return true;
     },
     async jwt({ token, user, trigger }) {
@@ -431,27 +451,65 @@ export const authOptions: NextAuthOptions = {
         // is the right degradation: this repo has had migrations fail silently on
         // every deploy for weeks (see the migration gotcha in CLAUDE.md), so the
         // pre-migration path is not hypothetical.
+        //
+        // The suspension columns (audit R-11) get a middle tier of their own
+        // for the same reason: if they are what the database is missing, only
+        // the suspension check goes inert, not password-change revocation.
+        //
+        // `accountGone` records that a lookup SUCCEEDED and found no row. That
+        // is different from a failed lookup, and it used to be treated the
+        // same: a deleted account's token skipped this whole block, kept its
+        // old role and permissions, and re-ran these queries on every request
+        // because `syncedAt` never moved. An account that does not exist has
+        // no session.
+        let accountGone = false;
+        const found = <T,>(u: T | null) => {
+          accountGone = u === null;
+          return u;
+        };
+        const base = { id: true, role: true, membership: true, name: true, image: true, username: true } as const;
         let dbUser = await prisma.user
           .findUnique({
             where: { email: token.email },
-            select: { id: true, role: true, membership: true, name: true, image: true, username: true, permissions: true, passwordChangedAt: true },
+            select: { ...base, permissions: true, passwordChangedAt: true, suspendedAt: true, suspendedUntil: true },
           })
+          .then(found)
           .catch(() => null);
-        if (!dbUser) {
+        if (!dbUser && !accountGone) {
           dbUser = await prisma.user
             .findUnique({
               where: { email: token.email },
-              select: { id: true, role: true, membership: true, name: true, image: true, username: true },
+              select: { ...base, permissions: true, passwordChangedAt: true },
             })
-            // Backfill both columns the fallback deliberately does not select, so
+            .then(found)
+            .then((u) => (u ? { ...u, suspendedAt: null, suspendedUntil: null } : null))
+            .catch(() => null);
+        }
+        if (!dbUser && !accountGone) {
+          dbUser = await prisma.user
+            .findUnique({
+              where: { email: token.email },
+              select: base,
+            })
+            .then(found)
+            // Backfill the columns the fallback deliberately does not select, so
             // its shape matches the primary lookup. `passwordChangedAt: null` is
             // not a placeholder - on a DB without the column, "never changed" is
             // the only honest answer, and it makes revocation inert rather than
-            // wrong until the migration lands.
-            .then((u) => (u ? { ...u, permissions: [] as string[], passwordChangedAt: null } : null))
+            // wrong until the migration lands. Same for "never suspended".
+            .then((u) =>
+              u ? { ...u, permissions: [] as string[], passwordChangedAt: null, suspendedAt: null, suspendedUntil: null } : null
+            )
             .catch(() => null);
         }
+        if (accountGone) return {};
         if (dbUser) {
+          // ── Suspension (audit R-11) ──────────────────────────────────────
+          // Staff suspended this member: the login ends here, on every device,
+          // within MEMBERSHIP_TTL_MS. Same empty-token shape as the password
+          // revocation below, so every gate fails closed the same way.
+          if (isSuspended(dbUser)) return {};
+
           // ── Session revocation on password change ────────────────────────
           // Any token minted before the last password change is dead. This is
           // what makes "reset my password" actually lock out whoever else is

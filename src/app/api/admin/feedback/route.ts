@@ -27,7 +27,7 @@ export async function PATCH(req: Request) {
     if (!success) return fail("Too many changes at once. Wait a moment.", 429);
     const parsed = adminPatch.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Invalid request.", 400);
-    return json(await adminSetStatus(me.id, parsed.data.id, parsed.data.status), PRIVATE);
+    return json(await adminSetStatus(me, parsed.data.id, parsed.data.status), PRIVATE);
   } catch (err) {
     if ((err as { code?: string })?.code === "P2025") return fail("Not found", 404);
     return academyError(err, "admin:feedback:patch");

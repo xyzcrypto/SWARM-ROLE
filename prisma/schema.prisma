@@ -53,6 +53,14 @@ model User {
   // Nullable on purpose: existing users have no value, which reads as "never
   // changed", so deploying this does NOT sign the whole userbase out.
   passwordChangedAt DateTime?
+  // Staff suspension (audit R-11). Suspended while `suspendedAt` is set and
+  // `suspendedUntil` is null (permanent) or still in the future. A suspended
+  // member cannot sign in by any method, and an existing login ends on its
+  // next token refresh (within 60s). All nullable, so deploying this suspends
+  // nobody. Set and lifted only by POST /api/users/:id/suspend.
+  suspendedAt       DateTime?
+  suspendedUntil    DateTime?
+  suspendReason     String?
 
   // Granular staff capabilities (catalog in src/lib/permissions.ts). Super Admins
   // (ADMIN_EMAILS) implicitly hold all permissions regardless of this column.
