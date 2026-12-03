@@ -4,9 +4,10 @@
 // Decorative art in /public/pm-preview is cropped from the owner's own references.
 import "../premium/premium-tokens.css";
 import "./preview.css";
+import { IcFlame, IcTrophy, IcCert, IcLayers, IcBook, IcLive, IcPaths, IcBolt, IcCalendar, IcRocket, ChartThumb } from "./PmIcons";
 import {
   Home, GraduationCap, Users, Radio, BarChart3, Gem, Gift, FlaskConical, MessageSquare, ChevronDown, Search, Bell,
-  CalendarDays, Layers, BookOpen, ArrowRight, Play, Clock, Link2, Zap, LayoutGrid, Settings, Crown, Check,
+  CalendarDays, BookOpen, ArrowRight, Play, Clock, Link2, Zap, LayoutGrid, Settings, Crown, Check,
   ExternalLink, ArrowUp, BellRing, ChartNoAxesColumnIncreasing, Award, Trophy, 
 } from "lucide-react";
 
@@ -29,8 +30,7 @@ function Art({ name, className = "", alt = "" }: { name: string; className?: str
 function Flame3D({ className }: { className: string }) {
   return (
     <>
-      <img src="/pm-preview/flame-light.png" alt="" className={`pm-only-light ${className}`} />
-      <img src="/pm-preview/flame-dark.png" alt="" className={`pm-only-dark ${className}`} />
+      <IcFlame className={className} />
     </>
   );
 }
@@ -43,12 +43,19 @@ function Spark() {
   );
 }
 
+function HeadIcon({ art }: { art: string }) {
+  const cls = "pm-head-art";
+  if (art === "book") return <IcBook className={cls} />;
+  if (art === "live") return <IcLive className={cls} />;
+  if (art === "paths") return <IcPaths className={cls} />;
+  return <IcBolt className={cls} />;
+}
+
 function CardHead({ icon: Icon, art, title, link }: { icon: React.ElementType; art: string; title: string; link?: string }) {
   return (
     <div className="pm-card-head">
       <h3>
-        <img src={`/pm-preview/ico-${art}.png`} alt="" className="pm-only-light pm-head-art" />
-        <img src={`/pm-preview/ico-${art}-dark.png`} alt="" className="pm-only-dark pm-head-art" /> {title}
+        <HeadIcon art={art} /> {title}
       </h3>
       {link && <a>{link} <ArrowRight className="h-[1.0625rem] w-[1.0625rem]" strokeWidth={2.4} /></a>}
     </div>
@@ -156,7 +163,7 @@ export default function Preview() {
             <span>Search lessons, discussions, projects, traders...</span>
             <kbd>⌘ K</kbd>
           </label>
-          <span className="pm-chip"><Flame3D className="h-6 w-6 object-contain" /> 12 Days</span>
+          <span className="pm-chip"><Flame3D className="h-[1.375rem] w-[1.375rem]" /> 12 Days</span>
           <span className="pm-icon-btn"><Bell strokeWidth={1.9} /><i /></span>
           <span className="pm-icon-btn"><CalendarDays strokeWidth={1.9} /></span>
           <span className="pm-top-me"><Art name="avatar" className="h-full w-full rounded-full object-cover" /></span>
@@ -193,21 +200,19 @@ export default function Preview() {
             {/* Stats */}
             <div className="pm-stats">
               <section className="pm-card pm-stat s1">
-                <Flame3D className="pm-stat-img" /><i className="pm-stat-div" />
+                <Flame3D className="pm-stat-svg" /><i className="pm-stat-div" />
                 <div><div className="pm-stat-label">Learning Streak</div><div className="pm-stat-value">12 Days <span className="pm-delta"><ArrowUp strokeWidth={3} />+3</span></div></div>
               </section>
               <section className="pm-card pm-stat s2">
-                <Layers className="pm-only-light pm-stat-icon" strokeWidth={1.9} /><img src="/pm-preview/layers-dark.png" alt="" className="pm-only-dark pm-stat-img" /><i className="pm-stat-div" />
+                <IcLayers className="pm-stat-svg" /><i className="pm-stat-div" />
                 <div className="min-w-0 flex-1"><div className="pm-stat-label">Academy Progress</div><div className="pm-stat-value">68% <span className="pm-bar pm-bar-sm"><i style={{ width: "68%" }} /></span></div></div>
               </section>
               <section className="pm-card pm-stat s3">
-                <span className="pm-only-light"><img src="/pm-preview/trophy-light.png" alt="" className="pm-stat-img" /></span>
-                <img src="/pm-preview/trophy-dark.png" alt="" className="pm-only-dark pm-stat-img" /><i className="pm-stat-div" />
+                <IcTrophy className="pm-stat-svg" /><i className="pm-stat-div" />
                 <div><div className="pm-stat-label">Community XP</div><div className="pm-stat-value">2,480 XP <span className="pm-delta"><ArrowUp strokeWidth={3} />+320</span></div></div>
               </section>
               <section className="pm-card pm-stat s4">
-                <span className="pm-only-light"><img src="/pm-preview/cert-light.png" alt="" className="pm-stat-img" /></span>
-                <img src="/pm-preview/cert-dark.png" alt="" className="pm-only-dark pm-stat-img" /><i className="pm-stat-div" />
+                <IcCert className="pm-stat-svg" /><i className="pm-stat-div" />
                 <div><div className="pm-stat-label">Certificates</div><div className="pm-stat-value">04</div></div>
               </section>
             </div>
@@ -217,7 +222,7 @@ export default function Preview() {
               <section className="pm-card pm-pad">
                 <CardHead icon={BookOpen} art="book" title="Continue Learning" link="View All" />
                 <div className="pm-learn">
-                  <Art name="thumb" className="pm-thumb" />
+                  <ChartThumb className="pm-thumb" />
                   <div className="min-w-0 flex-1">
                     <div className="pm-learn-title">Perpetual Trading Pro</div>
                     <div className="pm-learn-sub">Lesson 7 of 12 &nbsp;•&nbsp; Risk Management &amp; Sizing</div>
@@ -294,7 +299,7 @@ export default function Preview() {
 
             <section className="pm-card pm-pad-s">
               <div className="pm-rail-head">
-                <h3><Flame3D className="h-[1.75rem] w-[1.5rem] object-contain" /> Your Streak</h3>
+                <h3><Flame3D className="h-[1.625rem] w-[1.625rem]" /> Your Streak</h3>
                 <a>View <ArrowRight className="h-[1.125rem] w-[1.125rem]" strokeWidth={2.4} /></a>
               </div>
               <div className="pm-week">
@@ -309,7 +314,7 @@ export default function Preview() {
 
             <section className="pm-card pm-pad-s pm-events-card">
               <div className="pm-rail-head">
-                <h3><img src="/pm-preview/ico-cal.png" alt="" className="pm-only-light pm-rail-art" /><img src="/pm-preview/ico-cal-dark.png" alt="" className="pm-only-dark pm-rail-art" /> Upcoming Events</h3>
+                <h3><IcCalendar className="pm-rail-art" /> Upcoming Events</h3>
                 <a className="pm-small">View All <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></a>
               </div>
               <ul className="pm-events">
@@ -342,8 +347,7 @@ export default function Preview() {
                 </g>
               </svg>
               <div className="pm-labs-head">
-                <span className="pm-only-light"><img src="/pm-preview/rocket-light.png" alt="" className="pm-labs-rocket" /></span>
-                <img src="/pm-preview/rocket-dark.png" alt="" className="pm-only-dark pm-labs-rocket" />
+                <IcRocket className="pm-labs-rocket-svg" />
                 <span>XYZ Labs · <em>Early Access</em></span>
               </div>
               <p>Be the first to try our upcoming products and features.</p>

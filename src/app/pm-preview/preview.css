@@ -688,3 +688,58 @@
 .pm-promo { background: radial-gradient(90% 70% at 90% 100%, rgba(245, 190, 60, 0.32), transparent 65%), linear-gradient(160deg, rgba(60, 110, 40, 0.55), rgba(15, 45, 20, 0.85) 60%, #122c13); }
 .dark .pm-root .pm-swoosh + .pm-promo { margin-top: auto; }
 .dark .pm-root .pm-side .pm-me { margin-top: 1.25rem; }
+
+/* ── Vector icons (PmIcons.tsx): one SVG, theme colours via variables ── */
+.pm-root {
+  --fl-1: #ffb300; --fl-2: #f25c05; --fl-3: #ffd54a;
+  --tr-1: #ffd768; --tr-2: #e39a12; --tr-star: #f6a400;
+  --ce-1: #a66bff; --ce-2: #6a22d6; --ce-3: #4a1599;
+  --la-1: #1fd673; --la-2: #079a4c;
+  --hd-1: #ffc63d; --hd-2: #e79310;
+  --lv-1: #ffb02e; --lv-2: #f2720c;
+  --pa-1: #ffc63d; --pa-2: #ea7d0c;
+  --bo-1: #ffd43b; --bo-2: #f59e0b;
+  --ca-1: #2fd27a; --ca-2: #0f9f55;
+  --rk-1: #fff1b3; --rk-2: #f2b93b; --rk-win: #0b5d3f; --rk-fire: #ff8a1f;
+}
+.dark .pm-root {
+  --fl-1: #ffd45a; --fl-2: #f08a0c; --fl-3: #ffe58a;
+  --tr-1: #ffe08a; --tr-2: #d99412; --tr-star: #1a1206;
+  --ce-1: #b48cff; --ce-2: #7b35e8; --ce-3: #4c1a9e;
+  --la-1: #ffd768; --la-2: #e3a12a;
+  --hd-1: #ffd768; --hd-2: #e3a12a;
+  --lv-1: #ffd768; --lv-2: #e3a12a;
+  --pa-1: #ffd768; --pa-2: #e3a12a;
+  --bo-1: #ffe066; --bo-2: #f0a81a;
+  --ca-1: #ffd768; --ca-2: #e3a12a;
+  --rk-1: #e9d8ff; --rk-2: #a46bff; --rk-win: #1d0f3a; --rk-fire: #ffb02e;
+}
+.pm-stat-svg { width: 3rem; height: 3rem; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.12)); }
+.dark .pm-stat-svg { filter: drop-shadow(0 0 10px rgba(240, 180, 50, 0.25)); }
+.dark .pm-stat.s4 .pm-stat-svg { filter: drop-shadow(0 0 10px rgba(150, 90, 255, 0.35)); }
+.pm-head-art { width: 1.75rem; height: 1.75rem; flex-shrink: 0; }
+.pm-rail-art { width: 1.5rem; height: 1.5rem; flex-shrink: 0; }
+.pm-labs-rocket-svg { width: 2.25rem; height: 2.25rem; flex-shrink: 0; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3)); }
+.dark .pm-labs-rocket-svg { filter: drop-shadow(0 0 8px rgba(170, 110, 255, 0.5)); }
+
+/* Polish: crisp hairlines, gentle hover lift on interactive tiles and cards */
+.pm-q, .pm-path, .pm-stat { transition: transform 160ms cubic-bezier(.2,.8,.2,1), box-shadow 160ms; }
+.pm-q:hover, .pm-path:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.25); }
+.dark .pm-q:hover, .dark .pm-path:hover { box-shadow: 0 8px 22px -10px rgba(240, 180, 50, 0.35); }
+.pm-btn { transition: transform 120ms, filter 160ms; }
+.pm-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.pm-btn:active { transform: translateY(0) scale(0.98); }
+.pm-nav-item:not(.is-active) { transition: background-color 140ms; }
+.pm-page { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+.pm-root { --ct-1: #0f3b25; --ct-2: #04170e; --ct-grid: rgba(120, 220, 160, 0.14); --ct-up: #39e06b; --ct-down: #ff6a3d; }
+.dark .pm-root { --ct-1: #0c1a2c; --ct-2: #04070d; --ct-grid: rgba(120, 170, 255, 0.12); --ct-up: #2fe07a; --ct-down: #ff4d5e; }
+.pm-chart-thumb { position: relative; overflow: hidden; border-radius: 0.75rem; flex-shrink: 0; width: 12.4375rem; height: 100%; max-height: 8rem;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.pm-chart-thumb > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pm-chart-tag { position: absolute; left: 0.6rem; top: 0.6rem; border-radius: 999px; padding: 0.2rem 0.65rem; font-size: 0.8125rem; font-weight: 700;
+  color: #fff3d0; background: rgba(90, 60, 10, 0.75); border: 1px solid rgba(240, 190, 80, 0.6); backdrop-filter: blur(4px); }
+.pm-chart-play { position: absolute; left: 50%; top: 56%; display: flex; width: 2.75rem; height: 2.75rem; transform: translate(-50%, -50%);
+  align-items: center; justify-content: center; border-radius: 999px; color: #fff; background: rgba(0, 0, 0, 0.45); border: 2px solid rgba(255, 255, 255, 0.9); }
+.pm-chart-play svg { width: 1.5rem; height: 1.5rem; }
+.pm-stat.s1 .pm-stat-svg, .pm-stat.s3 .pm-stat-svg { width: 3.5rem; height: 3.5rem; }
+.pm-chart-play svg { width: 2rem; height: 2rem; margin-left: 0.15rem; }
