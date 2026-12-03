@@ -7,7 +7,7 @@ import "./preview.css";
 import {
   Home, GraduationCap, Users, Radio, BarChart3, Gem, Gift, FlaskConical, MessageSquare, ChevronDown, Search, Bell,
   CalendarDays, Layers, BookOpen, ArrowRight, Play, Clock, Link2, Zap, LayoutGrid, Settings, Crown, Check,
-  ExternalLink, ArrowUp, BellRing, ChartNoAxesColumnIncreasing, Award, Trophy, Rocket, Flame,
+  ExternalLink, ChevronRight, ArrowUp, BellRing, ChartNoAxesColumnIncreasing, Award, Trophy, Flame,
 } from "lucide-react";
 
 const nav = [
@@ -90,6 +90,7 @@ export default function Preview() {
         </div>
 
         <nav className="pm-nav">
+          <span className="pm-side-streak" aria-hidden />
           {nav.map(([Icon, label, extra], i) => (
             <a key={label} className={i === 0 ? "pm-nav-item is-active" : "pm-nav-item"}>
               <Icon className="pm-nav-icon" strokeWidth={1.8} />
@@ -104,12 +105,27 @@ export default function Preview() {
 
         <div className="pm-promo">
           <div className="pm-promo-title"><Crown className="h-7 w-7" fill="currentColor" strokeWidth={1.5} /> XYZ Premium</div>
-          <ul>
+          <ul className="pm-only-light-block">
             {["Full Academy Access", "Exclusive Rewards", "Early Product Access", "Partner Benefits."].map((t) => (
-              <li key={t}><span className="pm-promo-check"><Check strokeWidth={3.5} /></span>{t}</li>
+              <li key={t}><Check className="pm-promo-check" strokeWidth={3.4} />{t}</li>
             ))}
           </ul>
-          <Art name="promo" className="pm-promo-art" />
+          <p className="pm-only-dark-block pm-promo-text">Full access to Academy, Research, Rewards, Early Access and more.</p>
+          <svg viewBox="0 0 260 80" preserveAspectRatio="none" className="pm-promo-mtn" aria-hidden>
+            <defs>
+              <linearGradient id="pmGoldA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff2b8" /><stop offset=".45" stopColor="#f2bf45" /><stop offset="1" stopColor="#9a6410" /></linearGradient>
+              <linearGradient id="pmGoldB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffe9a0" /><stop offset="1" stopColor="#b77a14" /></linearGradient>
+            </defs>
+            <g className="pm-mtn-light">
+              <path d="M150 80 L205 18 L232 50 L260 30 L260 80Z" fill="url(#pmGoldA)" />
+              <path d="M205 18 L232 50 L214 80 L190 80Z" fill="url(#pmGoldB)" opacity=".75" />
+            </g>
+            <g className="pm-mtn-dark">
+              <path d="M0 80 L60 66 L120 58 L170 40 L205 12 L232 34 L260 26 L260 80Z" fill="url(#pmGoldA)" opacity=".55" />
+              <path d="M40 80 L110 64 L170 52 L205 12 L220 46 L260 40 L260 80Z" fill="url(#pmGoldB)" opacity=".8" />
+              <path d="M0 74 C 60 70, 130 62, 205 14" stroke="#ffe6a0" strokeWidth="1.2" fill="none" opacity=".9" />
+            </g>
+          </svg>
         </div>
 
         <div className="pm-me">
@@ -260,8 +276,8 @@ export default function Preview() {
               <div className="flex items-center gap-[0.875rem]">
                 <span className="pm-profile-avatar"><Art name="avatar" className="h-full w-full rounded-full object-cover" /></span>
                 <div>
-                  <div className="pm-profile-name">Aarav <Crown className="h-[1.5rem] w-[1.5rem] text-[#e8b23a]" fill="currentColor" strokeWidth={1.3} /></div>
-                  <div className="pm-profile-role">Premium Member</div>
+                  <div className="pm-profile-name">Aarav <Crown className="pm-only-light h-[1.5rem] w-[1.5rem] text-[#e8b23a]" fill="currentColor" strokeWidth={1.3} /></div>
+                  <div className="pm-profile-role">Premium Member <Crown className="pm-only-dark h-4 w-4 text-[#e8b23a]" fill="currentColor" strokeWidth={1.3} /></div>
                 </div>
               </div>
               <div className="pm-level"><b>Level 12</b><span>2,480 / 3,000 XP</span></div>
@@ -271,7 +287,7 @@ export default function Preview() {
             <section className="pm-card pm-pad-s">
               <div className="pm-rail-head">
                 <h3><Flame3D className="h-[1.75rem] w-[1.5rem] object-contain" /> Your Streak</h3>
-                <a>View <ArrowRight className="h-[1.125rem] w-[1.125rem]" strokeWidth={2.4} /></a>
+                <a><span className="pm-only-light">View</span> <ArrowRight className="pm-only-light h-[1.125rem] w-[1.125rem]" strokeWidth={2.4} /><ChevronRight className="pm-only-dark h-5 w-5" strokeWidth={2.2} /></a>
               </div>
               <div className="pm-week">
                 {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, i) => (
@@ -299,10 +315,25 @@ export default function Preview() {
             </section>
 
             <section className="pm-labs">
-              <Art name="labs" className="pm-labs-art" />
+              <svg viewBox="0 0 300 120" preserveAspectRatio="none" className="pm-labs-deco" aria-hidden>
+                <g className="pm-labs-waves">
+                  <path d="M0 120 C 80 95, 150 70, 300 40 L300 120Z" fill="rgba(30,160,100,.35)" />
+                  <path d="M0 120 C 100 100, 190 80, 300 62 L300 120Z" fill="rgba(10,120,70,.55)" />
+                  {Array.from({ length: 14 }).map((_, i) => (
+                    <path key={i} d={`M${-20 + i * 6} 120 C ${90 + i * 4} ${100 - i * 2}, ${180 + i * 3} ${78 - i * 2}, 300 ${48 + i * 2}`} stroke="rgba(190,240,200,.18)" strokeWidth=".8" fill="none" />
+                  ))}
+                  <path d="M60 120 C 150 92, 220 70, 300 52" stroke="rgba(255,225,140,.6)" strokeWidth="1.4" fill="none" />
+                </g>
+                <g className="pm-labs-peaks">
+                  <defs><linearGradient id="pmPurp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e6b8ff" /><stop offset=".5" stopColor="#9b4dff" /><stop offset="1" stopColor="#3a137a" /></linearGradient></defs>
+                  <path d="M110 120 L190 78 L215 92 L262 46 L300 70 L300 120Z" fill="url(#pmPurp)" opacity=".85" />
+                  <path d="M150 120 L215 92 L262 46 L280 120Z" fill="#5d22b8" opacity=".55" />
+                  <path d="M110 120 L190 78 L215 92 L262 46 L300 70" stroke="#f0d2ff" strokeWidth="1.3" fill="none" />
+                </g>
+              </svg>
               <div className="pm-labs-head">
                 <span className="pm-only-light"><img src="/pm-preview/rocket-light.png" alt="" className="pm-labs-rocket" /></span>
-                <Rocket className="pm-only-dark pm-labs-rocket-icon" strokeWidth={1.8} />
+                <img src="/pm-preview/rocket-dark.png" alt="" className="pm-only-dark pm-labs-rocket" />
                 <span>XYZ Labs · <em>Early Access</em></span>
               </div>
               <p>Be the first to try our upcoming products and features.</p>
