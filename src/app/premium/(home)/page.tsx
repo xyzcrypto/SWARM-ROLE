@@ -18,7 +18,7 @@ export default async function PremiumPage() {
   const me = await getPremiumMember();
   if (!me) return <Waitlist />;
   const [data, shell] = await Promise.all([getPremiumOverview(me.id), getShellData(me.id, me.isSuperAdmin, me.membership)]);
-  return <PremiumOverview data={data} sessions={shell.sessions} user={shell.user} banner={shell.banner} />;
+  return <PremiumOverview data={data} sessions={shell.sessions} banner={shell.banner} />;
 }
 
 /** What a non-member sees: the waitlist form, prefilled when they are signed in. */

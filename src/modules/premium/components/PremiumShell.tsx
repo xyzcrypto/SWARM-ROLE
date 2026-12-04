@@ -35,6 +35,9 @@ import {
   Moon,
   LogOut,
   CornerDownLeft,
+  CandlestickChart,
+  NotebookPen,
+  Trophy,
 } from "lucide-react";
 import { useHydrated } from "@shared/hooks/useClientFlag";
 import type { PremiumShellData } from "../lib/overview";
@@ -54,6 +57,9 @@ const NAV_ICON: Record<string, React.ElementType> = {
   labs: FlaskConical,
   feedback: MessageSquare,
   members: Users,
+  market: CandlestickChart,
+  journal: NotebookPen,
+  competition: Trophy,
 };
 
 export function Avatar({

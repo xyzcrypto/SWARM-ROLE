@@ -351,19 +351,20 @@ describe("member dashboard: useful, real, and member-managed", () => {
     expect(ui).toMatch(/Alpha & Research/);
     expect(ui).toMatch(/Airdrop Desk/);
   });
-  it("members manage it themselves: watchlist, which cards show, and their daily goal", () => {
-    expect(ui).toMatch(/Customize your dashboard/);
-    expect(ui).toMatch(/!prefs\.hidden\.includes\(id\)/);
-    const cards = read("src/modules/premium/components/InsightCards.tsx");
-    expect(cards).toMatch(/fetch\("\/api\/academy\/me", \{ method: "PATCH"/);
+  it("members manage it themselves: watchlist, which cards show and in what order", () => {
+    expect(ui).toMatch(/Customize dashboard/);
+    expect(ui).toMatch(/orderedCards\(prefs\.order\)\.filter\(\(id\) => !prefs\.hidden\.includes\(id\)\)/);
+    expect(ui).toMatch(/aria-label=\{`Move \$\{cardMeta\(id\)\.label\} up`\}/);
   });
-  it("watchlist and hidden cards are sanitised (only known coins and cards, max 4 coins)", async () => {
-    const { WATCHABLE, WATCH_MAX, CARDS } = await import("@modules/premium/lib/prefs");
+  it("watchlist, cards, order, focus and goals are sanitised", async () => {
+    const { WATCHABLE, WATCH_MAX, CARDS, orderedCards, GOALS_MAX } = await import("@modules/premium/lib/prefs");
     expect(WATCH_MAX).toBe(4);
+    expect(GOALS_MAX).toBe(8);
     expect(WATCHABLE).toContain("HYPE");
-    expect(CARDS.map((c) => c.id)).toEqual(["learn", "live", "alpha", "desk", "pulse", "goal", "week", "events"]);
-    const src = read("src/modules/premium/lib/prefs.ts");
-    expect(src).toMatch(/\.slice\(0, WATCH_MAX\)/);
+    expect(CARDS.map((c) => c.id)).toEqual(["stats", "focus", "alpha", "desk", "journal", "goals", "learn", "live", "pulse", "streak", "events"]);
+    // unknown ids dropped, missing ids appended in default order
+    expect(orderedCards(["events", "nope", "alpha"]).slice(0, 3)).toEqual(["events", "alpha", "stats"]);
+    expect(orderedCards([]).length).toBe(CARDS.length);
   });
   it("phones get an app-style tab bar", () => {
     expect(read("src/modules/premium/components/PremiumShell.tsx")).toMatch(/className="pm-tabbar"/);
@@ -375,5 +376,46 @@ describe("member dashboard: useful, real, and member-managed", () => {
     const hook = read("src/modules/premium/lib/useGlobalMarket.ts");
     expect(hook).toMatch(/inflight \?\?= fetch\("\/api\/markets\/global"\)/);
     expect(hook).not.toMatch(/setInterval/);
+  });
+});
+
+describe("no XP system on the member dashboard (owner, 2026-12-04)", () => {
+  it("no XP, level or XP goal anywhere in the dashboard", () => {
+    const ui = read("src/modules/premium/components/PremiumOverview.tsx") + read("src/modules/premium/components/InsightCards.tsx");
+    expect(ui).not.toMatch(/Community XP|Level \{|XP earned|Today's Goal|dailyGoal/);
+    expect(read("src/modules/premium/lib/overview.ts")).not.toMatch(/levelFor|xp: \{ community/);
+  });
+});
+
+import { narrativesOf, rankByFocus } from "@modules/premium/lib/narratives";
+import { journalSnapshot } from "@modules/premium/lib/overview";
+
+describe("My Focus: narratives matching", () => {
+  it("finds the narratives a post is about, on word boundaries", () => {
+    expect(narrativesOf({ title: "Don't Use CEX, Use PerpDex", tags: "perp,hyperliquid" })).toContain("perp");
+    expect(narrativesOf({ title: "Polymarket odds on the election" })).toContain("prediction");
+    expect(narrativesOf({ title: "Agentic trading bots are here" })).toEqual(expect.arrayContaining(["agentic", "trading"]));
+    expect(narrativesOf({ title: "Said nothing" })).toEqual([]); // "ai" inside a word does not count
+  });
+  it("puts posts in the member's focus first, keeping the rest", () => {
+    const posts = [{ title: "Bitcoin layer 2s" }, { title: "Polymarket explained" }, { title: "ZK privacy" }];
+    expect(rankByFocus(posts, ["privacy"]).map((p) => p.title)).toEqual(["ZK privacy", "Bitcoin layer 2s", "Polymarket explained"]);
+    expect(rankByFocus(posts, [])).toBe(posts);
+  });
+});
+
+describe("Journal snapshot", () => {
+  const f = (kind: string, price: number, size: number, fee = 0) => ({ kind, price, size, fee });
+  it("realized P&L net of fees, win rate over closed trades, open count", () => {
+    const s = journalSnapshot([
+      { symbol: "BTC", side: "long", status: "closed", fills: [f("entry", 100, 1, 1), f("exit", 110, 1, 1)] },
+      { symbol: "ETH", side: "short", status: "closed", fills: [f("entry", 100, 1), f("exit", 105, 1)] },
+      { symbol: "SOL", side: "long", status: "open", fills: [f("entry", 10, 5)] },
+      { symbol: "X", side: "long", status: "canceled", fills: [] },
+    ]);
+    expect(s).toEqual({ trades: 3, open: 1, closed: 2, winRate: 50, pnl: 3, best: { symbol: "BTC", pnl: 8 } });
+  });
+  it("no closed trades: no win rate, no best trade", () => {
+    expect(journalSnapshot([])).toMatchObject({ trades: 0, winRate: null, pnl: 0, best: null });
   });
 });

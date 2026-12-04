@@ -5,6 +5,35 @@ changed, components changed, design improvements, performance improvements.
 
 ---
 
+## 2026-12-04 (201) — Premium: no XP, focus-driven dashboard, full customisation, aligned
+
+Owner review: "still not aligned", the XP system is useless, the dashboard must serve the
+Premium goals (trading, on-chain analysis, investing, AI, blockchain, narratives like perp DEX,
+prediction markets, agentic trading and privacy, learning, capital growth, networking), and
+members must be able to add, remove and arrange everything.
+
+- **XP removed** from the member dashboard: the XP stat, level, Today's Goal and Your Week.
+- **New cards:**
+  - **My Focus:** pick narratives; matching research moves to the top of Alpha & Research and
+    each chip shows how much the desk has published on it (`lib/narratives.ts`,
+    word-boundary matching).
+  - **Journal Snapshot:** 30-day realised P&L, win rate, trades, open positions and best
+    trade, from the member's own journal (`journalSnapshot()`, pure and tested).
+  - **My Goals:** up to 8 member-written goals with tick-off, saved on the device.
+  - **Stats row:** new alpha (7d), journal P&L (30d), Academy progress, upcoming live sessions.
+- **Full customisation:** every card can be hidden and reordered (up/down) within its zone,
+  plus "Reset layout". Prefs stay sanitised and hydration-safe.
+- **Three new sections** in the sidebar, shown as Coming soon: **Market**, **Journal** and
+  **Trading Competition**.
+- **Hero:** "Trade · Research · Learn · Grow" with a one-line purpose and fact chips.
+- **Alignment system:** one `.pm-dash` grid with shared gap/padding variables, a 2-column card
+  grid (wide cards span both) with a sticky rail, and one card anatomy (head, body, footer).
+  Clip and overflow sweeps are clean from 320 to 1920 px in both themes. 76 dead CSS rules
+  purged.
+- Files: `modules/premium/{components/PremiumOverview,PremiumShell,InsightCards,Icon3D}.tsx`,
+  `modules/premium/lib/{overview,prefs,sections,narratives}.ts`, `app/premium/premium.css`,
+  `app/premium/(home)/page.tsx`, `premium-dashboard.test.ts` (55 tests).
+
 ## 2026-12-04 (200) — Premium: a member dashboard members can use and manage
 
 Owner review on the preview deploy: members (not just after onboarding) must not see the

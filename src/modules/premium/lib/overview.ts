@@ -4,8 +4,8 @@ import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/api";
 import { publicImageUrl } from "@/lib/utils";
-import { loadConfig } from "@modules/academy/lib/store";
-import { dayKey, levelFor } from "@modules/academy/lib/engine";
+import { dayKey } from "@modules/academy/lib/engine";
+import { realizedPnl } from "@modules/journal/lib/journal";
 import { BANNER_TAG } from "./banner";
 import {
   canOpenPremium, pickContinue, weekDays, weekDots, formatIst, dateTile,
@@ -75,11 +75,11 @@ const getResearch = unstable_cache(
       .findMany({
         where: { published: true, deletedAt: null },
         orderBy: { createdAt: "desc" },
-        take: 5,
-        select: { slug: true, title: true, excerpt: true, category: true, premium: true, createdAt: true },
+        take: 30,
+        select: { slug: true, title: true, excerpt: true, category: true, tags: true, premium: true, createdAt: true },
       })
       .then((rows) => rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }))),
-  ["premium-research-v1"],
+  ["premium-research-v2"],
   { revalidate: 120 }
 );
 
@@ -172,24 +172,48 @@ export const getShellData = cache(async (userId: string, isSuperAdmin: boolean, 
 });
 
 // ── The Overview ────────────────────────────────────────────────────────────
+export type JournalSnapshot = {
+  /** Trades logged in the last 30 days. */
+  trades: number;
+  open: number;
+  closed: number;
+  /** Share of closed trades with a positive realized P&L, 0-100; null with no closed trades. */
+  winRate: number | null;
+  /** Realized P&L of trades closed in the last 30 days, net of fees, in quote currency. */
+  pnl: number;
+  best: { symbol: string; pnl: number } | null;
+};
+
 export type PremiumOverview = {
   streak: { days: number; best: number; week: WeekDot[] };
   academy: { percent: number; done: number; total: number };
-  xp: { community: number; academy: number; level: number; levelName: string; next: number | null; progress: number };
   certificates: number;
-  /** Today's XP against the member's own daily goal (Academy setting). */
-  goal: { target: number; today: number };
-  /** This week, Monday first: XP per day, totals, lessons finished. */
-  week: { xpByDay: number[]; xp: number; lessons: number; activeDays: number };
   continueLesson: ContinueLesson | null;
-  paths: { title: string; lessons: number }[];
   research: Awaited<ReturnType<typeof getResearch>>;
   /** Research and alpha posts published in the last 7 days. */
   researchThisWeek: number;
   desk: Awaited<ReturnType<typeof getDesk>>;
+  journal: JournalSnapshot;
   /** Parts that could not be loaded: their cards say so, the rest still render. */
   failed: string[];
 };
+
+/** P&L, win rate and counts from the member's own journal (last 30 days). Pure. */
+export function journalSnapshot(trades: { symbol: string; side: string; status: string; fills: { kind: string; price: number; size: number; fee: number }[] }[]): JournalSnapshot {
+  const valid = trades.filter((t) => t.status !== "canceled" && t.status !== "invalid");
+  const closed = valid.filter((t) => t.status === "closed");
+  const pnls = closed.map((t) => ({ symbol: t.symbol, pnl: realizedPnl(t.side, t.fills.map((f) => ({ ...f, kind: f.kind === "exit" ? "exit" : "entry" }))) }));
+  const wins = pnls.filter((p) => p.pnl > 0).length;
+  const best = pnls.reduce<{ symbol: string; pnl: number } | null>((b, p) => (p.pnl > 0 && (!b || p.pnl > b.pnl) ? p : b), null);
+  return {
+    trades: valid.length,
+    open: valid.filter((t) => t.status === "open" || t.status === "partial").length,
+    closed: closed.length,
+    winRate: closed.length ? Math.round((wins / closed.length) * 100) : null,
+    pnl: Math.round(pnls.reduce((n, p) => n + p.pnl, 0) * 100) / 100,
+    best,
+  };
+}
 
 /**
  * Everything the Overview shows for one member, in one round of parallel
@@ -202,48 +226,46 @@ export async function getPremiumOverview(userId: string, now = Date.now()): Prom
   const today = dayKey(now);
   const week = weekDays(today);
 
-  const [user, profile, progress, certificates, weekXp, catalog, cfg, research, desk] = await Promise.all([
-    settle(prisma.user.findUnique({ where: { id: userId }, select: { xp: true } }), null, "xp", failed),
-    settle(prisma.academyProfile.findUnique({ where: { userId }, select: { xp: true, streak: true, bestStreak: true, dailyGoal: true } }), null, "streak", failed),
+  const [profile, progress, certificates, activity, catalog, research, desk, trades] = await Promise.all([
+    settle(prisma.academyProfile.findUnique({ where: { userId }, select: { streak: true, bestStreak: true } }), null, "streak", failed),
     settle(prisma.academyProgress.findMany({ where: { userId }, select: { moduleId: true, completedAt: true } }), [], "progress", failed),
     settle(prisma.academyCertificate.count({ where: { userId, status: "issued" } }), 0, "certificates", failed),
-    settle(prisma.academyXp.findMany({ where: { userId, createdAt: { gte: new Date(`${week[0]}T00:00:00Z`) } }, select: { createdAt: true, amount: true } }), [], "week", failed),
+    // Learning days this week (any Academy activity), for the streak dots.
+    settle(prisma.academyXp.findMany({ where: { userId, createdAt: { gte: new Date(`${week[0]}T00:00:00Z`) } }, select: { createdAt: true } }), [], "streak", failed),
     settle(getCatalogLite(), [] as CatalogLite, "catalog", failed),
-    settle(loadConfig(), null, "levels", failed),
     settle(getResearch(), [], "research", failed),
     settle(getDesk(), [], "desk", failed),
+    settle(
+      prisma.trade.findMany({
+        where: { userId, createdAt: { gte: new Date(now - 30 * 86_400_000) } },
+        orderBy: { createdAt: "desc" },
+        take: 300,
+        select: { symbol: true, side: true, status: true, fills: { select: { kind: true, price: true, size: true, fee: true } } },
+      }),
+      [],
+      "journal",
+      failed
+    ),
   ]);
 
   const completed = new Map(progress.map((p) => [p.moduleId, p.completedAt.getTime()]));
   const published = new Set(catalog.flatMap((c) => c.modules.map((m) => m.id)));
   const done = [...completed.keys()].filter((id) => published.has(id)).length;
   const total = published.size;
-  const lvl = levelFor(profile?.xp ?? 0, cfg?.levels ?? [{ xp: 0, name: "Learner" }]);
-
-  const xpByDay = week.map((d) => weekXp.filter((x) => dayKey(x.createdAt.getTime()) === d).reduce((n, x) => n + Math.max(0, x.amount), 0));
-  const weekStart = Date.parse(`${week[0]}T00:00:00Z`);
 
   return {
-    goal: { target: profile?.dailyGoal ?? 50, today: xpByDay[week.indexOf(today)] ?? 0 },
-    week: {
-      xpByDay,
-      xp: xpByDay.reduce((a, b) => a + b, 0),
-      lessons: progress.filter((p) => p.completedAt.getTime() >= weekStart).length,
-      activeDays: xpByDay.filter((x) => x > 0).length,
-    },
     streak: {
       days: profile?.streak ?? 0,
       best: profile?.bestStreak ?? 0,
-      week: weekDots(new Set(weekXp.map((x) => dayKey(x.createdAt.getTime()))), today),
+      week: weekDots(new Set(activity.map((x) => dayKey(x.createdAt.getTime()))), today),
     },
     academy: { percent: total ? Math.round((done / total) * 100) : 0, done, total },
-    xp: { community: user?.xp ?? 0, academy: lvl.xp, level: lvl.level, levelName: lvl.name, next: lvl.next, progress: lvl.progress },
     certificates,
     continueLesson: pickContinue(catalog, completed),
-    paths: catalog.slice(0, 4).map((c) => ({ title: c.title, lessons: c.modules.length })),
     research,
     researchThisWeek: research.filter((r) => Date.parse(r.createdAt) >= now - 7 * 86_400_000).length,
     desk,
+    journal: journalSnapshot(trades),
     failed,
   };
 }

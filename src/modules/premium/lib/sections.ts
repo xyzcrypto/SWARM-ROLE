@@ -7,6 +7,7 @@
 
 export type IconKind =
   | "home" | "academy" | "community" | "live" | "research" | "airdrops" | "rewards" | "labs" | "feedback" | "members"
+  | "competition" | "market" | "journal"
   | "flame" | "trophy" | "cert" | "layers" | "book" | "paths" | "bolt" | "calendar" | "rocket" | "grid" | "settings";
 
 export type Tone = "gold" | "fire" | "green" | "emerald" | "purple" | "blue" | "teal" | "amber" | "slate";
@@ -40,6 +41,24 @@ export const SECTIONS: PremiumSection[] = [
     title: "Live Rooms",
     blurb: "Join live sessions, AMAs and market walkthroughs with the team, and catch the replays.",
     planned: ["Live sessions with Q&A", "Reminders before every session", "Replays for members"],
+  },
+  {
+    slug: "market", label: "Market", icon: "market", tone: "blue",
+    title: "Premium Market",
+    blurb: "Markets through our lens: narratives, flows, on-chain data and the setups we are watching.",
+    planned: ["Narrative and sector dashboards", "On-chain flows and whale moves", "Watchlists and alerts"],
+  },
+  {
+    slug: "journal", label: "Journal", icon: "journal", tone: "amber",
+    title: "Premium Journal",
+    blurb: "Track every trade, review your edge, and grow your capital with discipline.",
+    planned: ["Trade log with P&L and win rate", "Setup and mistake analytics", "Monthly reviews"],
+  },
+  {
+    slug: "competition", label: "Competition", icon: "competition", tone: "gold", badge: "new",
+    title: "Trading Competition",
+    blurb: "Compete with other members on risk-managed trading, with leaderboards and rewards.",
+    planned: ["Seasonal competitions", "Live leaderboards", "Prizes for the top traders"],
   },
   {
     slug: "research", label: "Research", icon: "research", tone: "blue",
