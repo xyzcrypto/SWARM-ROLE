@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
 import { pageSeo } from "@/lib/seo";
 import { site } from "@/lib/site";
+import { PREMIUM_JOIN_URL } from "@/lib/site";
 
 export const metadata: Metadata = pageSeo({
   title: "About",
@@ -65,7 +66,7 @@ export default function AboutPage() {
 
             <h2>How it makes money</h2>
             <p>
-              Through <Link href="/premium">Premium memberships</Link>. There is a free tier with real
+              Through <Link href={PREMIUM_JOIN_URL} target="_blank" rel="noopener noreferrer">Premium memberships</Link>. There is a free tier with real
               value in it, and Premium unlocks deeper research, higher limits and the full Journal. We
               do not sell member data, and we do not take payment to feature a token or protocol. Where
               anything on the site is sponsored or affiliated, it is labelled.

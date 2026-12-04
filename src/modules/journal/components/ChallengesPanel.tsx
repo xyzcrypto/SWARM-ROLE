@@ -16,6 +16,7 @@ import {
   DURATION_PRESETS,
   type LeaderboardEntry,
 } from "@/lib/challenge";
+import { PREMIUM_JOIN_URL } from "@/lib/site";
 
 type ChallengeSummary = {
   id: string;
@@ -510,7 +511,7 @@ function ChallengeForm({ isPremium, onCreated, onCancel }: { isPremium: boolean;
       <h3 className="font-display text-lg font-semibold text-zinc-50">New challenge</h3>
       {!isPremium && (
         <p className="rounded-xl border border-gold-500/20 bg-gold-500/[0.05] px-4 py-2.5 text-xs text-gold-200">
-          Free members can run 1 active challenge at a time. <a href="/premium" className="underline decoration-gold-400/40 underline-offset-2 hover:text-gold-100">Upgrade to Premium</a> for unlimited challenges.
+          Free members can run 1 active challenge at a time. <a href={PREMIUM_JOIN_URL} target="_blank" rel="noopener noreferrer" className="underline decoration-gold-400/40 underline-offset-2 hover:text-gold-100">Upgrade to Premium</a> for unlimited challenges.
         </p>
       )}
       {error && <p className="rounded-xl border border-rose-500/25 bg-rose-500/[0.06] px-4 py-2.5 text-xs text-rose-200">{error}</p>}

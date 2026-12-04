@@ -32,7 +32,6 @@ const ICONS: Record<string, typeof Home> = {
   "/academy": GraduationCap,
   "/saved": Bookmark,
   "/community": Users,
-  "/premium": Crown,
   "/contact": Mail,
 };
 
@@ -53,7 +52,7 @@ export function AppMenu({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname() || "/";
   const { data: session } = useSession();
-  const user = session?.user as { name?: string | null; image?: string | null; email?: string | null; username?: string; membership?: string } | undefined;
+  const user = session?.user as { name?: string | null; image?: string | null; email?: string | null; username?: string; membership?: string; isSuperAdmin?: boolean } | undefined;
   const closeRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   useScrollLock(open);
@@ -160,6 +159,7 @@ export function AppMenu({ className }: { className?: string }) {
               {row("/messages", "Messages", MessageCircle)}
 
               <p className="mono px-3 pb-1 pt-4 text-[0.625rem] uppercase tracking-[0.16em] text-zinc-600">Explore</p>
+              {(user?.membership === "Premium" || user?.isSuperAdmin) && row("/premium", "Premium", Crown)}
               {navLinks.filter((l) => l.href !== "/community").map((l) => row(l.href, l.label, ICONS[l.href] ?? Home))}
               <button
                 type="button"

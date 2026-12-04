@@ -13,6 +13,8 @@ import { PERMISSIONS, ALL_PERMISSIONS, hasPermission, type Permission } from "@/
 import { WhatsNewManager } from "@/components/WhatsNewManager";
 import { useRealtime } from "@/lib/useRealtime";
 import { joinSharedChannel } from "@/lib/sharedChannel";
+import { WaitlistAdmin } from "@modules/premium/components/WaitlistAdmin";
+import { PremiumBannerAdmin } from "@modules/premium/components/PremiumBannerAdmin";
 
 type Viewer = { id: string; permissions: string[]; isSuperAdmin: boolean };
 
@@ -94,6 +96,7 @@ type Tab =
   | "whatsnew"
   | "moderation"
   | "subscribers"
+  | "waitlist"
   | "activity"
   | "aiusage";
 /** Integration status booleans (names only - never values/secrets). */
@@ -314,6 +317,7 @@ export function DashboardClient({
     { id: "moderation", label: "Moderation", perm: "post:manage" },
     { id: "members", label: "Members", perm: "users:manage" },
     { id: "subscribers", label: "Subscribers", perm: "users:manage" },
+    { id: "waitlist", label: "Waitlist", perm: "users:manage" },
     { id: "whatsnew", label: "What's New", perm: "whatsnew:manage" },
     { id: "access", label: "Access", perm: "users:roles" },
     { id: "activity", label: "Activity", perm: "users:roles" },
@@ -378,12 +382,18 @@ export function DashboardClient({
       </div>
 
       {tab === "overview" && <Overview stats={stats} online={online} health={health} />}
-      {tab === "premium" && <PremiumMembers initial={premiumMembers} realtime={realtime} />}
+      {tab === "premium" && (
+        <>
+          <PremiumBannerAdmin />
+          <PremiumMembers initial={premiumMembers} realtime={realtime} />
+        </>
+      )}
       {tab === "publish" && <PublishPanel />}
       {tab === "content" && <PostManager posts={posts} />}
       {tab === "moderation" && <ModerationPanel />}
       {tab === "members" && <Members users={recentUsers} realtime={realtime} />}
       {tab === "subscribers" && <SubscribersPanel />}
+      {tab === "waitlist" && <WaitlistAdmin />}
       {tab === "whatsnew" && <WhatsNewManager />}
       {tab === "access" && <AccessPanel viewer={viewer} />}
       {tab === "activity" && <ActivityPanel />}

@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { MagicStar } from "iconsax-react";
 import { LockIcon } from "@/components/Icons3D";
 import { MagneticButton } from "@/components/MagneticButton";
+import { PREMIUM_JOIN_URL } from "@/lib/site";
 
 // Compact premium teaser for gating a dashboard SECTION (not a full page like
 // PremiumLock.tsx, which is a marketing-weight card for a whole research
@@ -30,7 +31,7 @@ export function PremiumGate({ title, perks, loggedIn }: { title: string; perks: 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
           {loggedIn ? (
             <MagneticButton>
-              <Link href="/premium" className="btn-gold !px-5 !py-2 text-sm">
+              <Link href={PREMIUM_JOIN_URL} target="_blank" rel="noopener noreferrer" className="btn-gold !px-5 !py-2 text-sm">
                 Upgrade to Premium
               </Link>
             </MagneticButton>

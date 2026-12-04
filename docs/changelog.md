@@ -5,6 +5,200 @@ changed, components changed, design improvements, performance improvements.
 
 ---
 
+## 2026-12-04 (201) — Premium: no XP, focus-driven dashboard, full customisation, aligned
+
+Owner review: "still not aligned", the XP system is useless, the dashboard must serve the
+Premium goals (trading, on-chain analysis, investing, AI, blockchain, narratives like perp DEX,
+prediction markets, agentic trading and privacy, learning, capital growth, networking), and
+members must be able to add, remove and arrange everything.
+
+- **XP removed** from the member dashboard: the XP stat, level, Today's Goal and Your Week.
+- **New cards:**
+  - **My Focus:** pick narratives; matching research moves to the top of Alpha & Research and
+    each chip shows how much the desk has published on it (`lib/narratives.ts`,
+    word-boundary matching).
+  - **Journal Snapshot:** 30-day realised P&L, win rate, trades, open positions and best
+    trade, from the member's own journal (`journalSnapshot()`, pure and tested).
+  - **My Goals:** up to 8 member-written goals with tick-off, saved on the device.
+  - **Stats row:** new alpha (7d), journal P&L (30d), Academy progress, upcoming live sessions.
+- **Full customisation:** every card can be hidden and reordered (up/down) within its zone,
+  plus "Reset layout". Prefs stay sanitised and hydration-safe.
+- **Three new sections** in the sidebar, shown as Coming soon: **Market**, **Journal** and
+  **Trading Competition**.
+- **Hero:** "Trade · Research · Learn · Grow" with a one-line purpose and fact chips.
+- **Alignment system:** one `.pm-dash` grid with shared gap/padding variables, a 2-column card
+  grid (wide cards span both) with a sticky rail, and one card anatomy (head, body, footer).
+  Clip and overflow sweeps are clean from 320 to 1920 px in both themes. 76 dead CSS rules
+  purged.
+- Files: `modules/premium/{components/PremiumOverview,PremiumShell,InsightCards,Icon3D}.tsx`,
+  `modules/premium/lib/{overview,prefs,sections,narratives}.ts`, `app/premium/premium.css`,
+  `app/premium/(home)/page.tsx`, `premium-dashboard.test.ts` (55 tests).
+
+## 2026-12-04 (200) — Premium: a member dashboard members can use and manage
+
+Owner review on the preview deploy: members (not just after onboarding) must not see the
+waitlist-era extras, the dashboard must showcase the team's work, members must be able to
+manage it, and it must work well on phones.
+
+- **Removed for members:** sidebar promo card, Your Learning Paths, Quick Access and the XYZ
+  Labs card, along with the date switch that kept them until 1 January. 34 dead CSS classes
+  were purged (181 rules).
+- **Hero is a member briefing.** It keeps the same art and design (or the uploaded banner),
+  with the eyebrow "XYZ CRYPTO PREMIUM · MEMBER" and the headline "Alpha · Research · Live ·
+  Edge".
+  - Live fact chips: posts published this week, the next live session, the member's streak.
+  - Buttons: "Latest Alpha" (jumps to the card) and "Customize".
+- **The team's work, from the database:**
+  - **Alpha & Research:** the latest 5 posts. Premium posts are badged, and the lead post
+    shows its excerpt.
+  - **Airdrop Desk:** `/points` updates, pinned first, with the program tag.
+  - Both are cached for 2 minutes across members.
+- **Members manage it themselves:**
+  - **Watchlist:** up to 4 of the ticker's 10 coins on the top bar.
+  - **Cards:** show or hide 8 cards from the Customize panel, which opens from the hero, the
+    ticker and the rail. Saved on the device and sanitised.
+  - **Daily XP goal:** editable on Today's Goal (20/50/100/150, through the existing
+    `PATCH /api/academy/me`).
+- **Layout:** the one-screen fit is gone. The page scrolls, with a sticky right rail on
+  desktop, a two-column rail on tablets, and a single column on phones.
+- **Phones:**
+  - An app-style bottom tab bar (Home, Academy, Live, Research, More).
+  - Compact hero with two equal buttons, 2×2 stats, a scrollable watchlist and full-width
+    lesson art.
+  - The profile card is dropped (the header already shows it).
+- **Bug fixed:** the site's `PauseOffscreenAnimations` pauses every `<section>` off screen.
+  That left premium cards below the fold frozen at the first frame of their entrance
+  (invisible). One-shot entrances are now exempt; idle loops still pause.
+- **Checked:**
+  - No clipping at 10 sizes from 320 to 1920 px, in both themes.
+  - No horizontal overflow at 8 widths.
+  - The lesson art never overlaps its text (checked at 7 widths).
+- Tests: `premium-dashboard.test.ts` (50).
+
+---
+
+## 2026-12-04 (199) — Premium: waitlist for non-members, Premium button for members, installable Premium app
+
+- **Waitlist at `/premium` for everyone without Premium.** The link is shared by hand and is
+  in no menu. Non-members see a form instead of a 404.
+  - Fields: name, email, Telegram (normalised from `@name` or a `t.me` link), country,
+    experience, interests, where they heard about it, and why they want to join.
+  - Signed-in visitors get it prefilled, and a "You are on the list" state if they already
+    applied.
+  - `POST /api/premium/waitlist` is protected by two rate-limit keys (5/h per IP, 3/day per
+    email) and a honeypot. It upserts on email (a resubmission updates the row and keeps the
+    staff status) and answers the same either way.
+  - New `PremiumWaitlist` model.
+- **Admin → Waitlist tab** (`users:manage`): filter by status, a Telegram button per person,
+  new → contacted → approved/declined (audited as `waitlist.status`), and CSV export.
+  Emails are masked until clicked.
+- **Member-only pages stay 404 for non-members, with a real status code.**
+  - Settings and the sections moved into a `(member)` route group whose layout sits outside
+    its loading boundary. Before this they returned 200 with a streamed not-found.
+  - The waitlist title is set by the `/premium` page only, so those 404s carry the site's
+    default `<title>`.
+- **Premium button for members.** Navbar, mobile drawer and app menu show "Premium" only to
+  Premium members and Super Admins. Everyone else sees no link to it anywhere.
+- **Installable XYZ Premium app.**
+  - Its own manifest (`public/premium/manifest.webmanifest`): `id` and `scope` are
+    `/premium`, so the home-screen app opens Premium only, never the full site.
+  - Own icons, iOS meta, and an install flow (`lib/install.ts`): an "Install Premium app"
+    item in the account menu, plus Settings → Premium app with one-tap install on
+    Chrome/Edge/Android and Safari steps on iPhone.
+  - The site's own install banner stands down on `/premium`, so the wrong app is never
+    offered there.
+- **Batch details on the waitlist** (owner, 2026-12-04):
+  - **Deadline:** applications close at the end of **31 December 2026** (IST), and onboarding
+    starts after. There is a days-left badge, computed on the server. The API answers
+    410 after the deadline, and the page switches to "Applications are closed".
+  - **"Premium is not for everyone":** this batch takes only 50 to 100 members, and every
+    application is discussed first.
+  - **What you get:** trading info and alpha (as before: Variational, Hyperliquid, Lighter),
+    early access to upcoming products (portfolio management, derivatives), Academy, and live
+    rooms and community.
+  - **Pricing:** 3 months $149, 1 year $499, lifetime discussed separately. A note explains
+    why it is paid: time, value and seriousness, with funds going to website development
+    and upcoming products.
+  - **New required fields:** "Tell us about yourself" (40 to 1500 characters: experience,
+    skills) and plan preference. Both are stored, shown in Admin → Waitlist and exported
+    in CSV.
+  - **Safety notice** on the page, by the submit button and after sending: only **@AneQueM**
+    contacts applicants personally; verify the username and never pay anyone else.
+- **Uploadable hero banner** (Admin → Premium, `premium:manage`). Staff upload a light and a
+  dark image for the "Learn · Research · Trade · Earn" hero.
+  - The upload goes through the shared `uploadImage` (type sniffing, 5 MB cap, metadata
+    stripping), is audited, and goes live through a cache tag. "Reset" restores the
+    built-in art.
+  - The image covers the card, anchored right, with a theme-coloured fade on the left for
+    the headline.
+  - Spec shown in the uploader: **2400 × 600 px (4:1), under 700 KB, main art in the right
+    45%**.
+- **Waitlist-period extras go away when onboarding starts** (tied to the 31 Dec deadline,
+  owner's marks): the sidebar promo card, Learning Paths, Quick Access and the XYZ Labs card.
+  - After that, cards keep their reference heights rather than stretching.
+  - Simulated with the deadline moved into the past: everything hidden, nothing clipped at
+    1440, 1366 and 390 px, and the waitlist says "Applications are closed".
+- **After onboarding the freed space holds three real-data cards** (`InsightCards.tsx`):
+  - **Today's Goal:** a ring of today's XP against the member's own daily goal.
+  - **Market Pulse:** a Fear & Greed gauge, the 24h market cap change, BTC dominance and ETH
+    gas.
+  - **Your Week:** XP, lessons and active days, plus a bar per day.
+  - Market data is one shared read of the edge-cached `/api/markets/global`, shared with the
+    ticker, with no poller.
+  - Checked at 8 sizes from 390 to 1920 px in both themes: nothing clipped.
+- Tests: `premium-dashboard.test.ts` grows to 47.
+
+---
+
+## 2026-12-04 (198) — Premium: members-only dashboard, built as its own app
+
+The owner-approved premium Overview on real data, as a separate members-only app with
+nothing borrowed from the public site. (197 is the token PR, #451.) Not merged yet:
+the owner will add a waitlist for non-members first.
+
+- **Private.**
+  - `getPremiumMember()` (React `cache`, one session read per request) gates the layout and
+    every page on the server: Premium members and Super Admins only. Everyone else gets a
+    404 identical to any unknown URL, with the same `<title>` and no premium markup.
+  - Two leaks were found in testing and closed: a static `title: "Premium"` (metadata is now
+    gated) and a premium-styled `loading.tsx` (now the generic `RouteSkeleton`).
+  - `noindex`, out of `sitemap.ts`, and out of every public menu. `/premium` is no longer in
+    `navLinks`, so it is not in the rail, "More", the footer or the drawer. It is shared by
+    direct link only.
+- **Its own app.**
+  - `PremiumShell` has its own sidebar, header, phone drawer, ⌘K search, notifications bell
+    (built from live sessions, reminders and the streak) and account menu.
+  - The site's ⌘K palette, XYZ AI launcher and bottom bar stand down on `/premium`.
+  - Every link stays under `/premium`. Sections not built yet (Academy, Community, Live Rooms,
+    Research, Airdrops, Rewards, XYZ Labs, Feedback, Members) show a "Coming soon" screen from
+    `lib/sections.ts`.
+  - `/premium/settings` covers: profile name, theme, animations (full or reduced), which
+    notifications to show, membership help, sign out, and sign out of all devices.
+- **3D icons** (`Icon3D.tsx`): code-built in four layers (depth, body gradient, gloss,
+  details) and nine colour tones. Idle float, flame flicker, live pulse and hover lift are
+  CSS only, and the Animations setting turns them off.
+- **Motion.** Cards rise in with a stagger, progress bars fill and streak days pop. All CSS
+  with a `backwards` fill, so content never waits on JS to appear.
+- **Hardening** (from the owner-requested review):
+  - Every data source is settled on its own, so a failed query blanks one card ("could not
+    load right now") instead of the page. Verified with the database stopped.
+  - The catalog (5 min) and live sessions (60 s) are cached across members, using a light
+    catalog query that does not count every quiz question.
+  - Italic Inter is no longer preloaded.
+  - Short desktop windows scroll instead of clipping.
+  - 23 dead CSS classes were purged (67 rules).
+  - A `Date.now()` in render was replaced by a minute-clock store.
+- **Upgrade CTAs** (AI widget, Journal gate, Challenges, Settings, research lock, About) go to
+  the support Telegram (`PREMIUM_JOIN_URL`) rather than a page non-members cannot open.
+- **Checked:** 320 to 1920px, a short 1440x560 window, both themes, Overview, Settings and a
+  section page. No horizontal overflow and no clipped content.
+- **Route table:** `/premium` is now dynamic (`ƒ`), and `/premium/[section]` and
+  `/premium/settings` are new `ƒ` routes. All are members-only.
+- **Tests:** `premium-dashboard.test.ts` (25). `nav-rail-width.test.ts` was updated:
+  Premium is in no public menu.
+
+---
+
 ## 2026-12-02 (196) — Security batch 3: reset timing, blocked DM edits, data retention, audit trail, sign out everywhere
 
 Risk IDs refer to the private security docs pack (1-security/02).

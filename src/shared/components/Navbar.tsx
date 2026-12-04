@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSession, signOut } from "next-auth/react";
-import { Menu, X, LayoutDashboard, User, Settings, LogOut, ChevronDown, Search, MessageCircle, NotebookPen, SlidersHorizontal } from "lucide-react";
+import { Menu, X, LayoutDashboard, User, Settings, LogOut, ChevronDown, Search, MessageCircle, NotebookPen, SlidersHorizontal, Crown } from "lucide-react";
 import { openCustomize } from "@shared/utils/site-prefs";
 import { navLinks, railLinks, moreLinks } from "@/lib/site";
 import { XYZ_CMDK_EVENT } from "@/lib/command-search";
@@ -34,6 +34,9 @@ export function Navbar() {
   // at least one capability - not just role === "ADMIN".
   const canSeeDashboard = isStaff(user);
   const isPremium = user?.membership === "Premium";
+  // /premium is in no public menu: it is shared by direct link (the waitlist).
+  // Members, and Super Admins who run it, get this button instead.
+  const canOpenPremium = isPremium || Boolean(user?.isSuperAdmin);
   const username = user?.username as string | undefined;
   const masked = maskEmail(session?.user?.email);
   const [signingOut, setSigningOut] = useState(false);
@@ -307,6 +310,16 @@ export function Navbar() {
           >
             <SlidersHorizontal className="h-4 w-4" />
           </button>
+          {canOpenPremium && (
+            <Link
+              href="/premium"
+              prefetch={false}
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-gradient-to-b from-gold-200 to-gold-400 px-3.5 text-sm font-semibold text-[#1c1305] shadow-gold-sm transition-transform hover:-translate-y-px"
+            >
+              <Crown className="h-4 w-4" fill="currentColor" strokeWidth={1.5} />
+              Premium
+            </Link>
+          )}
           <ThemeToggle />
           {session ? (
             <div className="relative" ref={menuRef}>
@@ -423,6 +436,17 @@ export function Navbar() {
           style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
         >
           <div className="flex flex-col gap-0.5">
+            {canOpenPremium && (
+              <Link
+                href="/premium"
+                prefetch={false}
+                onClick={closeMenu}
+                className="mb-1 flex items-center gap-2 rounded-lg bg-gradient-to-b from-gold-200 to-gold-400 px-3 py-2.5 text-sm font-semibold text-[#1c1305]"
+              >
+                <Crown className="h-4 w-4" fill="currentColor" strokeWidth={1.5} />
+                Open Premium
+              </Link>
+            )}
             {navLinks.map((l) => (
               <Link
                 key={l.href}

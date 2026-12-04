@@ -80,6 +80,8 @@ export function CommandPalette() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!e.key) return;
+      // /premium has its own search on the same keys; the site palette stands down there.
+      if (window.location.pathname.startsWith("/premium")) return;
       const k = e.key.toLowerCase();
       const el = e.target as HTMLElement | null;
       const typing = /^(input|textarea|select)$/i.test(el?.tagName || "") || !!el?.isContentEditable;

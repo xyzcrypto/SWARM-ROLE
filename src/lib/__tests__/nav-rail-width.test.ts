@@ -80,7 +80,7 @@ describe("the desktop rail fits the links it has", () => {
     // `/creators` moved OUT of "More" onto the rail (2026-11-20); `/feedback`
     // joined "More".
     const more = moreLinks.map((l) => l.href).sort();
-    expect(more).toEqual(["/community", "/contact", "/feedback", "/premium", "/saved", "/tools"]);
+    expect(more).toEqual(["/community", "/contact", "/feedback", "/saved", "/tools"]);
   });
 
   it("still appears only from xl, for the eight-pixel reason above", () => {
@@ -135,35 +135,24 @@ describe("the bottom bar keeps Profile centred", () => {
 });
 
 describe("Points took Premium's place on the rail", () => {
-  it("both are in the full list exactly once", () => {
-    for (const href of ["/points", "/premium"]) {
-      expect(navLinks.filter((l) => l.href === href), href).toHaveLength(1);
-    }
+  it("Points is in the full list exactly once, and on the rail", () => {
+    expect(navLinks.filter((l) => l.href === "/points")).toHaveLength(1);
     expect(navLinks.find((l) => l.href === "/points")?.label).toBe("Points");
-  });
-
-  it("Points is on the rail, Premium is in More", () => {
     expect(railLinks.some((l) => l.href === "/points")).toBe(true);
     expect(moreLinks.some((l) => l.href === "/points")).toBe(false);
-    expect(moreLinks.some((l) => l.href === "/premium")).toBe(true);
-    expect(railLinks.some((l) => l.href === "/premium")).toBe(false);
   });
 
   it("was a SWAP when it happened (the rail has since grown, re-measured above)", () => {
-    // ⚠️ This is the assertion that matters, given the history at the top of
-    // this file: the rail has overflowed twice, both times because a link was
-    // ADDED. Points did not join the rail, it replaced Premium - the count is
-    // unchanged at six, and "Points" is a character SHORTER than "Premium", so
-    // the measured width goes down rather than up. An addition here would need
-    // re-measuring; this does not.
+    // The rail has overflowed twice, both times because a link was ADDED.
+    // Points replaced Premium rather than joining, so the width went down.
     const rail = railLinks.map((l) => l.label).join("");
     expect(rail).not.toMatch(/Premium/);
   });
 
-  it("Premium is still reachable from everywhere it was", () => {
-    // It stays in `navLinks`, so the footer and the mobile drawer - which both
-    // map the complete list - are unaffected. Only the desktop rail changed.
-    expect(navLinks.some((l) => l.href === "/premium")).toBe(true);
+  it("Premium is in no public menu at all (owner, 2026-12-04)", () => {
+    // /premium is a private, members-only app shared by direct link only. It is
+    // not in the rail, "More", the footer or the mobile drawer.
+    expect(navLinks.some((l) => l.href === "/premium")).toBe(false);
   });
 });
 

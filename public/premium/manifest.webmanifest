@@ -1,0 +1,21 @@
+{
+  "id": "/premium",
+  "name": "XYZ Premium",
+  "short_name": "XYZ Premium",
+  "description": "XYZ Crypto Premium for members: learn, research, trade and earn.",
+  "start_url": "/premium?source=app",
+  "scope": "/premium",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050403",
+  "theme_color": "#050403",
+  "categories": ["finance", "education"],
+  "icons": [
+    { "src": "/premium/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/premium/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/premium/app-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Settings", "url": "/premium/settings", "icons": [{ "src": "/premium/app-192.png", "sizes": "192x192" }] }
+  ]
+}

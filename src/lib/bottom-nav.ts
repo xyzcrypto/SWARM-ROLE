@@ -9,7 +9,7 @@ export function isBottomActive(pathname: string, href: string): boolean {
 // Immersive/focused routes with their own bottom UI (chat/DM composer) or
 // that shouldn't show app chrome (auth, full-screen admin). The bar is
 // hidden there.
-export const BOTTOM_HIDDEN_PREFIXES = ["/community", "/messages", "/login", "/signup", "/forgot-password", "/dashboard"];
+export const BOTTOM_HIDDEN_PREFIXES = ["/community", "/messages", "/login", "/signup", "/forgot-password", "/dashboard", "/premium"];
 
 export function isBottomHidden(pathname: string): boolean {
   return BOTTOM_HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));

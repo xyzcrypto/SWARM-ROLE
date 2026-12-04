@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { MagicStar } from "iconsax-react";
 import { LockIcon } from "@/components/Icons3D";
 import { MagneticButton } from "@/components/MagneticButton";
+import { PREMIUM_JOIN_URL } from "@/lib/site";
 
 const PERKS = ["Full breakdown & thesis", "On-chain data & charts", "Actionable analysis"];
 
@@ -53,7 +54,7 @@ export function PremiumLock({ loggedIn }: { loggedIn: boolean }) {
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           {loggedIn ? (
             <MagneticButton>
-              <Link href="/premium" className="btn-gold !px-6">
+              <Link href={PREMIUM_JOIN_URL} target="_blank" rel="noopener noreferrer" className="btn-gold !px-6">
                 Upgrade to Premium
               </Link>
             </MagneticButton>

@@ -17,6 +17,7 @@ import { USERNAME_RE, normalizeUsername } from "@/lib/profile";
 import { compressImage } from "@/lib/image";
 import { uploadFileWithProgress } from "@/lib/upload";
 import { formatDate } from "@/lib/utils";
+import { PREMIUM_JOIN_URL } from "@/lib/site";
 
 type SettingsUser = {
   id: string;
@@ -486,7 +487,7 @@ function AccountPanel({ user }: { user: SettingsUser }) {
             </span>
           </div>
           {!isPremium && (
-            <Link href="/premium" className="btn-gold !py-2 text-[0.8125rem]">
+            <Link href={PREMIUM_JOIN_URL} target="_blank" rel="noopener noreferrer" className="btn-gold !py-2 text-[0.8125rem]">
               Upgrade to Premium
             </Link>
           )}

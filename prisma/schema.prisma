@@ -670,17 +670,17 @@ model PushedStory {
 // Audit trail for sensitive admin actions (role/permission grants). Append-only;
 // keeps a who/what/when record so access changes are reviewable.
 model AdminAudit {
-  id        String   @id @default(cuid())
+  id         String   @id @default(cuid())
   // Nullable + SetNull (was Cascade): deleting a staff account used to erase
   // every audit row it wrote. Now the rows stay and keep `actorLabel`, the
   // actor's email at the time (audit R-18).
   actorId    String?
   actor      User?    @relation("AdminAuditActor", fields: [actorId], references: [id], onDelete: SetNull)
   actorLabel String?
-  action    String // e.g. "access.update"
-  targetId  String? // affected user id
-  detail    String? // short JSON summary of the change
-  createdAt DateTime @default(now())
+  action     String // e.g. "access.update"
+  targetId   String? // affected user id
+  detail     String? // short JSON summary of the change
+  createdAt  DateTime @default(now())
 
   @@index([createdAt])
   @@index([actorId]) // foreign key: lookups by it and cascading deletes (audit F-27)
@@ -1511,4 +1511,44 @@ model GiveawayEntry {
   @@unique([campaign, bungeeUid])
   @@index([campaign, createdAt])
   @@index([userId]) // foreign key: lookups by it and cascading deletes (audit F-27)
+}
+
+// People who asked to join Premium through the waitlist form at /premium (the
+// only thing a non-member sees there). The owner reviews these in the admin
+// dashboard and contacts them on Telegram. One row per email: a repeat
+// submission updates the details rather than adding a duplicate.
+model PremiumWaitlist {
+  id         String   @id @default(cuid())
+  email      String   @unique
+  name       String
+  telegram   String
+  country    String?
+  experience String // beginner | intermediate | advanced | pro
+  interests  String[] @default([])
+  source     String?
+  about      String // "Tell us about yourself": experience, skills, background
+  plan       String? // preferred plan: quarter | year | lifetime
+  reason     String?
+  userId     String? // the site account, when the form was sent signed in
+  status     String   @default("new") // new | contacted | approved | declined
+  note       String? // staff-only
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+// The /premium hero image, uploaded by staff from Admin → Premium. One per theme
+// is active (the newest); older uploads stay as history. No active row means the
+// built-in art is shown.
+model PremiumBanner {
+  id           String   @id @default(cuid())
+  theme        String // light | dark
+  imageUrl     String
+  active       Boolean  @default(true)
+  uploadedById String?
+  createdAt    DateTime @default(now())
+
+  @@index([theme, active, createdAt])
 }

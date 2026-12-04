@@ -125,6 +125,9 @@ const limiters = {
   // screenshot, so it is tight on both keys.
   giveawayIp: make(10, 3600, "giveaway_ip"), // 10/hour per IP
   giveaway: make(6, 3600, "giveaway"), // 6/hour per member
+  // Premium waitlist form: public, so two keys (per IP and per email address).
+  waitlistIp: make(5, 3600, "waitlist_ip"), // 5/hour per IP
+  waitlistEmail: make(3, 86_400, "waitlist_email"), // 3/day per email
 };
 
 export type RateKey = keyof typeof limiters;

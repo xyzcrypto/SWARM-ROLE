@@ -101,6 +101,10 @@ export function PwaSetup() {
     if (dismissed || standalone) return;
 
     const onPrompt = (e: Event) => {
+      // /premium installs its own app (XYZ Premium, its own manifest), handled
+      // by modules/premium/lib/install.ts. The site banner must not offer the
+      // whole site there.
+      if (window.location.pathname.startsWith("/premium")) return;
       e.preventDefault();
       setDeferred(e as BeforeInstallPromptEvent);
       setShow(true);
